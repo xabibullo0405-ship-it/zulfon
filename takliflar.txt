@@ -1,0 +1,17 @@
+Taklif etilayotgan talablar
+
+1.Omborchi va hisobchi ish faoliyati bir-biriga to’g’ri ulanmagan. Masalan omborchi yangi material kelganda uni faqat miqdorini yozmoqda uni narxini yozmayabdi lekin hisobchi kabinetida ombor xarajati bo’limi bor. Bu ikkalasini birgalikda ishlaydigan qilish kerak.
+
+2.Hisobchi hodimlarga oylik bo’limida hodimlarga oylik belgilashni bir marta amalga oshiradi va bu doimiy qolishi kerak. Bu bo’limga oylikni oshirish funksiyasi va premya berish funksiyasi qo’shish kerak. Premya berilganda hodimni oyligi 100 000 bo’lsa premya qilib 20 000 olsa bu avtomatik ko’rinishi va oyligidan qancha qolgani ko’rinib turishi kerak.
+
+3.Brigadirlar oylik olmaydi ular tugatgan har bir bino qavati uchun pul olishadi, masalan 2-qavatni tugatib pulini oladi va 3-qavatga o’tadi. Shuning uchun ularga oylik belgilash emas 1 qavat uchun necha pul olishi kiritiladi.
+
+4.Direktor kabinetida boshqaruv panelini pastga tepaga qilib surib bo’lmayabdi va pastdagi bo’limlarga o’ta olmayabman.
+
+5.Omborchi kabinetiga yana alohida boshqa oylik hisobot yuklab oladigan qilish kerak u ham excel variantda. Bu hisobotda materiallar narxlari, qachon kelgani va bir turadi materiallarga umumiy necha pul sarflangani bo’lishi kerak va bu ham brigadirlar kesimida va umumiy qilib yuklab olsa bo’ladigan bo’lsin.
+
+6.Omborga yana bir funksiya qo’shish kerak bu funksiya brigadirlarga sarflash uchun emas vaqtincha ishlatish uchun beriladigan ish qurollari va boshqa nersalarni kiritib boradigan bo’lishi kerak. Masalan omborda 10ta bolg’a bor va uni 4ta brigadirga 2tadan berildi, omborda 2ta qoldi shunday qism qo’shish kerak. Bu albatta brigadier kabineti bilan birgalikda ishlashi kerak ya’ni olgan bolg’asi brigadir kabinetida ham ko’rinib turishi kerak.
+
+7.Sotuvchi kabinetidan ortiqcha bo’limlarni olib tashlash kerak bular hisobot bo’limi va chizmalar bo’limini olib tashlash kerak.
+
+8.Hisobchi kabinetida kirim/chiqim degan bo’lim qo’shish kerak u yerga hisobchi har oyda bo’lib o’tadigan har qanday kirim va chiqimni kiritib boradi. Kiritayotganda fayl yuklaydigan qilish kerak agar shartnoma bo’lsa qo’shib yuklaydi.

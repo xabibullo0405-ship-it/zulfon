@@ -3,6 +3,12 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Oylik, qavat to‘lovi, asboblar va kirim/chiqim (20-noyabr)
+
+1. SQL Editor’da `supabase/migrations/202611200001_staff_pay_tools_cashbook.sql` ni bir marta bajaring (avval 202611100001 bajarilgan bo‘lishi shart; aks holda hech narsa o‘zgarmaydi).
+2. U qo‘shadi: omborchi narxi (`set_receipt_price`), oylik va avans (`set_salary`, `pay_salary`), qavat to‘lovi (`set_floor_rate`, `complete_floor`, `pay_floor`), asboblar (`save_tool`, `move_tool`), kirim/chiqim (`save_cash_entry`) va yopiq `finance-files` Storage bucket’i; `finance_data()` va admin ro‘yxati yangilanadi.
+3. Vercel’ga yangi deploy qiling. Migratsiyasiz yangi bo‘limlar "migratsiyani bajaring" xabarini ko‘rsatadi.
+
 ## Ko‘rsatkichlar, chizmalar va moliya (10-noyabr)
 
 1. SQL Editor’da `supabase/migrations/202611100001_dashboard_documents_finance.sql` ni bir marta bajaring (avval barcha oldingi migratsiyalar bo‘lishi shart).

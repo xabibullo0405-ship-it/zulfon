@@ -53,6 +53,6 @@ assert.equal(buildAlerts({role:'director',today}).length,0);
 const blobs=[];globalThis.URL.createObjectURL=b=>{blobs.push(b);return 'blob:x'};globalThis.URL.revokeObjectURL=()=>{};globalThis.document={createElement:()=>({click(){blobs.at(-1).name=this.download}})};
 const {downloadFinanceWorkbook}=await import('../src/lib/financeXlsx.js');await downloadFinanceWorkbook(all);
 const wb=new ExcelJS.Workbook();await wb.xlsx.load(await blobs[0].arrayBuffer());
-assert.equal(blobs[0].name,'Zulfon-moliya-2026-11.xlsx');assert.equal(wb.worksheets.length,7);
+assert.equal(blobs[0].name,'Zulfon-moliya-2026-11.xlsx');assert.equal(wb.worksheets.length,9);
 const flat=wb.getWorksheet('Xulosa').getSheetValues().flat().filter(v=>typeof v==='number');assert.ok(flat.includes(3000000)&&flat.includes(s.accrualResult/100),'Summary sheet carries sales and result in so‘m');
-console.log('Finance report verified: monthly sales/materials/payroll, tiyin precision, debts, month-end stock, project scope, alerts by role and a 7-sheet Excel file.');
+console.log('Finance report verified: monthly sales/materials/payroll, tiyin precision, debts, month-end stock, project scope, alerts by role and a 9-sheet Excel file.');

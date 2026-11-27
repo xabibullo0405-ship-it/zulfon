@@ -2,7 +2,7 @@ import {PGlite} from '@electric-sql/pglite';import {readFile,readdir} from 'node
 const db=new PGlite(),source=await readFile('tests/database.mjs','utf8'),blocks=[...source.matchAll(/await db.exec\(`([\s\S]*?)`\);/g)].map(m=>m[1]);
 await db.exec(blocks[0]);await db.exec(await readFile('supabase/migrations/202610150001_initial.sql','utf8'));await db.exec(blocks[1]);
 const files=(await readdir('supabase/migrations')).filter(f=>f.endsWith('.sql')&&f!=='202610150001_initial.sql').sort();
-const last=files.at(-1);assert.match(last,/dashboard_documents_finance/,'new migration must be the latest');
+assert.ok(files.some(f=>/dashboard_documents_finance/.test(f)),'migration present');const last=files.at(-1);
 for(const file of files){
  await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
 }

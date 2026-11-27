@@ -37,6 +37,7 @@ src/Customers.jsx, CustomerCabinet.jsx   Mijoz kabineti (sotuvchi yaratadi / mij
 src/Dashboard.jsx       Direktor ko'rsatkichlar paneli; Alerts.jsx — bildirishnomalar ro'yxati/qo'ng'iroqcha
 src/Drawings.jsx        Chizmalar kutubxonasi (blok/qavat/bo'lim, PDF ko'rish); direktor boshqaradi, hamma ko'radi
 src/Finance.jsx         Oylik moliyaviy hisobot (direktor va hisobchi), Excel
+src/Salaries.jsx, Floors.jsx, Tools.jsx, Cashbook.jsx   Oylik/avans, qavat haqi, asboblar, kirim-chiqim kitobi
 src/Offline.jsx         Internet yo'q banneri; lib/offlineQueue.js — oflayn hisobot navbati (IndexedDB)
 src/ReportPhotos.jsx    Faqat kameradan olingan hisobot rasmlari
 src/lib/                supabase.js, staffRoles.js, pagedRows.js, materialBalances.js,
@@ -66,6 +67,12 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 - **PWA:** `public/sw.js` faqat bir origin GET fayllarini keshlaydi (Supabase hech qachon). Versiyani o'zgartirish uchun `CACHE` nomini yangilang. Oflayn navbat faqat hisobot yuborish uchun.
 - **admin_act** yangi migratsiyada `pg_get_functiondef` + `replace` bilan yangilanadi (to'liq nusxa ko'chirilmaydi). Yangi RPC qo'shsangiz shu usuldan foydalaning va `tests/finance.mjs` dagi kabi tekshiring.
 
+- **Oylik:** `salary_history` (oshirishlar tarixi) + `payroll` (oy qatori: oylik, to'langan) + `payroll_entries` (premya/avans/to'lovlar). Premya = avans: oylikdan ayriladi (qo'shilmaydi). Hisob `lib/salary.js`. Brigadirlar oylik olmaydi.
+- **Qavat haqi:** `floor_rates` + `floor_works` (summa tugatilgan paytdagi narxda saqlanadi) + `floor_payments`. Prorab `complete_floor`, hisobchi narx va to'lov. Moliya hisobotiga hisoblangan xarajat sifatida kiradi.
+- **Asboblar:** `tools` + `tool_movements` (add/loan/return/lost/write_off, butun son). Qoldiq `lib/toolStock.js`; `move_tool` jadvalni `for update` bilan qulflaydi.
+- **Kirim/chiqim:** `cash_entries` + yopiq `finance-files` bucket (`finance_file_allowed`). Moliya hisobotida alohida ko'rsatiladi, hisobga aralashtirilmaydi.
+- **CloudProvider** yangi jadvallarni rolga qarab yuklaydi (`EXTRA_BY_ROLE`); yangi jadval qo'shsangiz `AdminScope.jsx` da ham filtr yozing.
+
 ## Kod uslubi
 - Fayllar zich yoziladi: uzun satrlar, 1 bo‘shliq indent, `;` bilan qisqa ifodalar. Yangi kodni ham shu uslubda yozing, katta refaktor qilmang. Fayllarni to‘liq qayta yozmang — `Edit` bilan nuqtali o‘zgartiring.
 - Foydalanuvchiga ko‘rinadigan har bir matn `ui('...')` ichida, **o‘zbekcha matn kalit** bo‘ladi; ruscha tarjimani `src/i18n/ru.js` ga qo‘shing. Foydalanuvchi kiritgan matn tarjima qilinmaydi.
@@ -82,7 +89,7 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 ## Testlar
 - `tests/*.mjs` (DB): `@electric-sql/pglite` ichida `auth`/`storage` soxta sxemalari va barcha migratsiyalar ketma-ket bajariladi; RLS, rol ajratish, idempotentlik, admin whitelisti tekshiriladi. Yangi migratsiya yaratsangiz, mos testni qo‘shing.
 - `edge.mjs`, `customer-edge.mjs`: Edge Function handler’i soxta Auth Admin API bilan.
-- `pdf.mjs`, `material-report.mjs`, `material-balances.mjs`, `finance-report.mjs`: sof mantiq va fayl generatsiyasi. `finance.mjs` — yangi migratsiya (PGlite). `new-views.mjs` — yangi ekranlarni server tomonda render qilib tekshiradi.
+- `pdf.mjs`, `material-report.mjs`, `material-balances.mjs`, `finance-report.mjs`: sof mantiq va fayl generatsiyasi. `finance.mjs` va `staff-pay.mjs` — yangi migratsiyalar (PGlite); `staff-pay-lib.mjs` — asbob/oylik/narxli hisobot mantig'i. `new-views.mjs` — yangi ekranlarni server tomonda render qilib tekshiradi.
 - `cloud-smoke.cjs`: Playwright, haqiqiy brauzer.
 
 ## Maxfiylik va ehtiyot choralari

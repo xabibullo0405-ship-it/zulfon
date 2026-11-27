@@ -44,6 +44,12 @@ export function buildFinanceReport({data,year,month,projectId=''}){
   avgPrice:r.costedQuantity?Math.round(r.cost*1000/r.costedQuantity):0,issued:r.issued,returned:r.returned,used:r.used,warehouseEnd:r.warehouseEnd,brigadeEnd:r.brigadeEnd,minQuantity:qty(r.item.min_quantity)}))
   .sort((a,b)=>a.project.localeCompare(b.project)||a.material.localeCompare(b.material));
 
+ // Brigadiers are paid per finished floor: accrued when the floor is finished, paid by installments.
+ const floorsAll=(data.floors||[]).filter(w=>inProject(w.project_id)),floorIds=new Set(floorsAll.map(w=>w.id));
+ const floors=floorsAll.filter(w=>String(w.completed_on).startsWith(prefix)).map(w=>({date:w.completed_on,brigadier:personName(w.brigadier_id),project:projectName(w.project_id),floor:[w.block_label,w.floor_label].filter(Boolean).join(' · '),amount:money(w.amount),paid:money(w.paid),debt:money(w.amount)-money(w.paid)}));
+ const floorPaidInMonth=(data.floor_payments||[]).filter(f=>floorIds.has(f.work_id)&&new Date(f.created_at).getTime()>=start&&new Date(f.created_at).getTime()<end).reduce((s,f)=>s+money(f.amount),0);
+ // The accountant's income/expense book is shown next to the figures, never mixed into them.
+ const cash=(data.cash||[]).filter(c=>inProject(c.project_id)||(!projectId)).filter(c=>String(c.entry_date).startsWith(prefix)).map(c=>({date:c.entry_date,kind:c.kind,category:c.category,counterparty:c.counterparty,project:c.project_id?projectName(c.project_id):'',amount:money(c.amount),note:c.note,files:c.files||0}));
  const brigade=buildMonthlyReport({movements:movements.filter(m=>m.brigadier_id),label:id=>items.get(id)||{name:'—',unit:''},who:personName,year,month});
  const sum=(list,f)=>list.reduce((s,x)=>s+f(x),0);
  const summary={
@@ -52,8 +58,10 @@ export function buildFinanceReport({data,year,month,projectId=''}){
   payrollAccrued:sum(payroll,p=>p.amount),payrollPaid:sum(payroll,p=>p.paid),payrollDebt:sum(payroll,p=>p.debt),
   receivables:sum(sales,s=>money(s.price)-money(s.paid)),supplierDebt,uncostedReceipts:receipts.filter(r=>!r.hasCost).length,
  };
- summary.expenses=summary.materialsCost+summary.payrollAccrued;
+ summary.floorAccrued=sum(floors,f=>f.amount);summary.floorPaid=floorPaidInMonth;summary.floorDebt=floorsAll.reduce((s,w)=>s+money(w.amount)-money(w.paid),0);
+ summary.bookIncome=sum(cash.filter(c=>c.kind==='income'),c=>c.amount);summary.bookExpense=sum(cash.filter(c=>c.kind==='expense'),c=>c.amount);summary.bookNet=summary.bookIncome-summary.bookExpense;
+ summary.expenses=summary.materialsCost+summary.payrollAccrued+summary.floorAccrued;
  summary.accrualResult=summary.salesTotal-summary.expenses;
- summary.cashResult=summary.salesPaid-summary.materialsPaid-summary.payrollPaid;
- return {year,month,projectName:projectId?projectName(projectId):'',summary,sales:monthSales,receipts,materials,payroll,brigade};
+ summary.cashResult=summary.salesPaid-summary.materialsPaid-summary.payrollPaid-summary.floorPaid;
+ return {year,month,projectName:projectId?projectName(projectId):'',summary,sales:monthSales,receipts,materials,payroll,floors,cash,brigade};
 }

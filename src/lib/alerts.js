@@ -3,7 +3,7 @@
 const dayMs=86400000;
 const days=(from,to)=>Math.round((Date.parse(to)-Date.parse(from))/dayMs);
 export const lowStock=items=>(items||[]).filter(i=>!i.archived&&Number(i.min_quantity)>0&&Number(i.quantity)<=Number(i.min_quantity));
-export function buildAlerts({role,tasks=[],reports=[],inventory=[],people=[],workers=[],today}){
+export function buildAlerts({role,tasks=[],reports=[],inventory=[],people=[],workers=[],uncosted=0,today}){
  const list=[],add=(id,level,title,count,text,page)=>{if(count>0)list.push({id,level,title,count,text,page})};
  const open=tasks.filter(t=>t.status!=='done'&&Number(t.progress)<100);
  const overdue=open.filter(t=>t.due&&t.due<today);
@@ -18,6 +18,7 @@ export function buildAlerts({role,tasks=[],reports=[],inventory=[],people=[],wor
   add('overdue','danger','Muddati o‘tgan topshiriqlaringiz',overdue.length,'Topshiriq muddati o‘tgan, bajarilishi 100% emas.','tasks');
   add('soon','warning','Muddati yaqin topshiriqlar',soon.length,'2 kun ichida tugaydigan topshiriqlar.','tasks');
   add('rejected','danger','Bekor qilingan hisobotlar',reports.filter(r=>r.status==='rejected').length,'Direktor hisobotni qaytargan. Sababini ko‘ring.','work');
+  if(role==='warehouse')add('uncosted','warning','Narxi kiritilmagan kirimlar',uncosted,'Kirim narxini kiriting: hisobchi xarajatni shundan hisoblaydi.','warehouse');
   if(['warehouse','foreman'].includes(role))add('stock','danger','Kam qolgan materiallar',lowStock(inventory).length,'Omborda qoldiq minimal darajaga yetgan.','warehouse');
   if(role==='foreman')add('workers','info','Tasdiqlanishi kutilayotgan quruvchilar',workers.filter(w=>w.status==='pending').length,'Quruvchilarni ko‘rib chiqing.','workers');
  }

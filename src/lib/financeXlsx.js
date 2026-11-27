@@ -14,12 +14,18 @@ export async function downloadFinanceWorkbook(r){
   [ui('Sotuvdan tushgan to‘lov'),som(s.salesPaid),ui('Shu oy sotuvlari bo‘yicha')],
   [ui('Materiallar xarajati'),som(s.materialsCost),ui('Oy ichidagi kirimlar')],
   [ui('Oyliklar (hisoblangan)'),som(s.payrollAccrued),''],
+  [ui('Brigadir qavat haqi (hisoblangan)'),som(s.floorAccrued),ui('Shu oy tugatilgan qavatlar')],
+  [ui('Brigadir qavat haqi (to‘langan)'),som(s.floorPaid),ui('Shu oyda to‘langan')],
   [ui('Jami xarajat'),som(s.expenses),''],
   [ui('Hisoblangan natija'),som(s.accrualResult),ui('Sotuv − xarajat')],
   [ui('Kassa natijasi'),som(s.cashResult),ui('Tushgan − to‘langan')],
   [ui('Mijozlar qarzi (jami)'),som(s.receivables),ui('Barcha sotuvlar bo‘yicha')],
   [ui('Yetkazib beruvchilarga qarz (jami)'),som(s.supplierDebt),ui('Barcha kirimlar bo‘yicha')],
   [ui('Oyliklar bo‘yicha qarz'),som(s.payrollDebt),''],
+  [ui('Brigadirlarga qarz (jami)'),som(s.floorDebt),ui('Barcha tugatilgan qavatlar bo‘yicha')],
+  [ui('Kirim/chiqim kitobi: kirim'),som(s.bookIncome),ui('Hisobchi kiritgan, yuqoridagi hisobga qo‘shilmaydi')],
+  [ui('Kirim/chiqim kitobi: chiqim'),som(s.bookExpense),''],
+  [ui('Kirim/chiqim kitobi: farq'),som(s.bookNet),''],
   [ui('Narxi kiritilmagan kirimlar'),s.uncostedReceipts,ui('Hisobchi narxni kiritishi kerak')]],[40,22,40]);
  format(x,[2]);x.lastRow.getCell(2).numFmt='0';
  const m=w.addWorksheet(ui('Material bo‘yicha'));
@@ -39,6 +45,10 @@ export async function downloadFinanceWorkbook(r){
  u.getColumn(6).alignment={wrapText:true,vertical:'top'};format(u,[],[5]);
  const p=w.addWorksheet(ui('Oyliklar'));
  table(p,['Xodim','Lavozim','Obyekt','Hisoblangan','To‘langan','Qarz','Izoh'],r.payroll.map(e=>[e.employee,e.position,e.project,som(e.amount),som(e.paid),som(e.debt),e.note]),[26,18,22,18,18,18,30]);format(p,[4,5,6]);
+ const q=w.addWorksheet(ui('Qavat haqi'));
+ table(q,['Sana','Brigadir','Obyekt','Blok / qavat','Summa','To‘langan','Qarz'],r.floors.map(e=>[e.date,e.brigadier,e.project,e.floor,som(e.amount),som(e.paid),som(e.debt)]),[14,26,22,22,18,18,18]);format(q,[5,6,7]);
+ const c=w.addWorksheet(ui('Kirim va chiqim'));
+ table(c,['Sana','Turi','Turkum','Kimdan / kimga','Obyekt','Summa','Izoh','Fayllar'],r.cash.map(e=>[e.date,ui(e.kind==='income'?'Kirim':'Chiqim'),e.category,e.counterparty,e.project,som(e.amount),e.note,e.files]),[14,12,22,26,22,18,30,10]);format(c,[6]);
  const v=w.addWorksheet(ui('Sotuvlar'));
  table(v,['Sana','Obyekt','Xonadon','Xaridor','Narx','To‘langan','Qarz'],r.sales.map(e=>[e.date,e.project,e.unit,e.buyer,som(e.price),som(e.paid),som(e.debt)]),[14,22,16,26,18,18,18]);format(v,[5,6,7]);
  await save(w,`Zulfon-moliya-${r.year}-${String(r.month).padStart(2,'0')}.xlsx`);

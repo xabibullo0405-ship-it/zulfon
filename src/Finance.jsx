@@ -24,7 +24,7 @@ export function FinanceReport(){
  const years=[0,1,2].map(i=>Number(now.slice(0,4))-i);
  const download=async()=>{setBusy(true);setError('');try{const {downloadFinanceWorkbook}=await import('./lib/financeXlsx.js');await downloadFinanceWorkbook(report)}catch{setError('Excel hisobotini tayyorlab bo‘lmadi. Qayta urinib ko‘ring.')}finally{setBusy(false)}};
  const s=report?.summary;
- const tabs=[['materials','Material bo‘yicha'],['receipts','Kirimlar'],['brigade','Brigadalar sarfi'],['payroll','Oyliklar'],['sales','Sotuvlar']];
+ const tabs=[['materials','Material bo‘yicha'],['receipts','Kirimlar'],['brigade','Brigadalar sarfi'],['payroll','Oyliklar'],['floors','Qavat haqi'],['cashbook','Kirim va chiqim'],['sales','Sotuvlar']];
  return <>
   <div className="section-heading"><div><h2><Wallet size={22}/>{ui('Moliyaviy hisobot')}</h2><p>{ui('Oylik daromad, material va oylik xarajatlari, qarzdorlik. Excel’ga yuklab oling.')}</p></div>
    <div className="button-row"><button className="btn" disabled={loading} onClick={load}><RefreshCw size={15}/>{ui('Yangilash')}</button><button className="btn primary" disabled={!report||busy} onClick={download}><Download size={15}/>{ui(busy?'Tayyorlanmoqda...':'Excel yuklab olish')}</button></div></div>
@@ -42,12 +42,15 @@ export function FinanceReport(){
    <div className="stats-grid">
     <Card label="Mijozlar qarzi (jami)" value={som(s.receivables)}/><Card label="Yetkazib beruvchilarga qarz" value={som(s.supplierDebt)}/>
     <Card label="Oyliklar bo‘yicha qarz" value={som(s.payrollDebt)}/><Card label="Materiallar xarajati" value={som(s.materialsCost)}/></div>
+   <div className="stats-grid"><Card label="Brigadir qavat haqi (shu oy)" value={som(s.floorAccrued)} foot="Tugatilgan qavatlar"/><Card label="Brigadirlarga qarz (jami)" value={som(s.floorDebt)}/><Card label="Kirim/chiqim kitobi: farq" value={som(s.bookNet)} tone={s.bookNet<0?'negative':'positive'} foot="Hisobchi kiritgan, hisobga qo‘shilmaydi"/></div>
    {s.uncostedReceipts>0&&<p className="notice">{s.uncostedReceipts} {ui('ta kirimning narxi kiritilmagan. Hisobchi narxni kiritgach, xarajat to‘liq hisoblanadi.')}</p>}
    <div className="tabs finance-tabs">{tabs.map(([id,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}>{ui(label)}</button>)}</div>
    {tab==='materials'&&<Table rows={report.materials} cols={[['Obyekt',r=>r.project],['Material',r=>r.material],['O‘lchov',r=>r.unit],['Kirim',r=>amount(r.received),1],['Kirim summasi',r=>som(r.cost),1],['O‘rtacha narx',r=>r.avgPrice?som(r.avgPrice):'—',1],['Brigadalarga berildi',r=>amount(r.issued),1],['Sarflandi',r=>amount(r.used),1],['Ombor qoldig‘i',r=>amount(r.warehouseEnd),1],['Brigadadagi qoldiq',r=>amount(r.brigadeEnd),1]]}/>}
    {tab==='receipts'&&<Table rows={report.receipts} cols={[['Sana',r=>new Date(r.time).toLocaleDateString(getLocale(),{timeZone:'Asia/Tashkent'})],['Obyekt',r=>r.project],['Material',r=>r.material],['Miqdor',r=>amount(r.quantity)+' '+r.unit,1],['Summa',r=>r.hasCost?som(r.total):ui('Narx kiritilmagan'),1],['To‘langan',r=>som(r.paid),1],['Qarz',r=>som(r.debt),1],['Yetkazib beruvchi',r=>r.supplier||'—']]}/>}
    {tab==='brigade'&&<Table rows={report.brigade.summary} cols={[['Brigadir',r=>r.brigadier],['Material',r=>r.material],['O‘lchov',r=>r.unit],['Oy boshiga qoldiq',r=>amount(r.opening),1],['Olingan',r=>amount(r.received),1],['Qaytarilgan',r=>amount(r.returned),1],['Ishlatilgan',r=>amount(r.used),1],['Oy oxiriga qoldiq',r=>amount(r.closing),1]]}/>}
    {tab==='payroll'&&<Table rows={report.payroll} cols={[['Xodim',r=>r.employee],['Lavozim',r=>ui(r.position)],['Obyekt',r=>r.project],['Hisoblangan',r=>som(r.amount),1],['To‘langan',r=>som(r.paid),1],['Qarz',r=>som(r.debt),1]]}/>}
+   {tab==='floors'&&<Table rows={report.floors} cols={[['Sana',r=>r.date],['Brigadir',r=>r.brigadier],['Obyekt',r=>r.project],['Blok / qavat',r=>r.floor],['Summa',r=>som(r.amount),1],['To‘langan',r=>som(r.paid),1],['Qarz',r=>som(r.debt),1]]}/>}
+   {tab==='cashbook'&&<Table rows={report.cash} cols={[['Sana',r=>r.date],['Turi',r=>ui(r.kind==='income'?'Kirim':'Chiqim')],['Turkum',r=>r.category],['Kimdan / kimga',r=>r.counterparty||'—'],['Obyekt',r=>r.project||'—'],['Summa',r=>som(r.amount),1]]}/>}
    {tab==='sales'&&<Table rows={report.sales} cols={[['Sana',r=>r.date],['Obyekt',r=>r.project],['Xonadon',r=>r.unit],['Xaridor',r=>r.buyer],['Narx',r=>som(r.price),1],['To‘langan',r=>som(r.paid),1],['Qarz',r=>som(r.debt),1]]}/>}
   </>}</>;
 }
