@@ -3,6 +3,13 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Ko‘rsatkichlar, chizmalar va moliya (10-noyabr)
+
+1. SQL Editor’da `supabase/migrations/202611100001_dashboard_documents_finance.sql` ni bir marta bajaring (avval barcha oldingi migratsiyalar bo‘lishi shart).
+2. U qo‘shadi: materialga `min_quantity`, chizmalarga blok/qavat/bo‘lim, `finance_data()` (faqat hisobchi va direktor), `set_min_quantity`, `add_project_document`, `update_project_document`; admin ro‘yxati (`admin_act`) ham yangilanadi.
+3. Vercel’da yangi deploy qiling (PWA uchun `sw.js` va `manifest.webmanifest` ham chiqadi). Telefonda sayt manzilini oching va brauzer menyusidan "Ekranga qo‘shish"ni tanlang.
+4. Migratsiyasiz ham sayt ishlaydi: yangi bo‘limlar "migratsiyani bajaring" xabarini ko‘rsatadi.
+
 ## Mijoz kabineti (1-noyabr)
 
 Oldingi migratsiyalar, jumladan `202610260002_account_removal.sql`, o‘rnatilganidan keyin:
