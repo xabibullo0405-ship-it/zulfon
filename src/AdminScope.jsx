@@ -1,6 +1,6 @@
 import React from 'react';
 import {useCloud,CloudScope} from './CloudProvider';
-import {staffRole} from './lib/staffRoles';
+import {staffRole,isEngineer} from './lib/staffRoles';
 import {supabase} from './lib/supabase';
 import {getLocale} from './i18n';
 export function AdminScope({target,children,onExit}){
@@ -18,6 +18,9 @@ export function AdminScope({target,children,onExit}){
  workers:full.workers.filter(w=>w.project_id===site&&(role==='foreman'||role==='brigadier'&&w.brigadier_id===target.id)),
  documents:full.documents.filter(d=>director||d.project_id===site),
  allocationLabels:role==='brigadier'?full.inventory.filter(i=>full.movements.some(m=>m.item_id===i.id&&m.brigadier_id===target.id&&m.project_id===site)).map(i=>({id:i.id,name:i.name,unit:i.unit})):[],
+ materialRequests:director?full.materialRequests:['warehouse','foreman'].includes(role)||isEngineer(target)?full.materialRequests.filter(r=>r.project_id===site):role==='brigadier'?full.materialRequests.filter(r=>r.brigadier_id===target.id):[],
+ normStatus:director||role==='accountant'?full.normStatus:['warehouse','foreman'].includes(role)||isEngineer(target)?full.normStatus.filter(r=>r.project_id===site):[],
+ catalogue:role==='brigadier'||isEngineer(target)?full.inventory.filter(i=>i.project_id===site&&!i.archived).map(({id,project_id,name,unit})=>({id,project_id,name,unit})):[],
  payroll:role==='accountant'?full.payroll:[],receiptCosts:role==='accountant'?full.receiptCosts:role==='warehouse'?full.receiptCosts.filter(c=>full.movements.some(m=>m.id===c.receipt_id&&m.project_id===site)):[],
  salaryRates:role==='accountant'?full.salaryRates:[],salaryHistory:role==='accountant'?full.salaryHistory:[],payrollEntries:role==='accountant'?full.payrollEntries:[],cashEntries:role==='accountant'?full.cashEntries:[],
  floorRates:role==='accountant'?full.floorRates:role==='brigadier'?full.floorRates.filter(r=>r.brigadier_id===target.id):[],

@@ -1,3 +1,4 @@
+export const isEngineer=member=>member?.app_role==='employee'&&['muhandis','инженер'].includes(member.position?.trim().toLowerCase());
 export function staffRole(member){
  if(member.app_role==='admin')return 'admin';
  if(member.app_role==='director')return 'director';

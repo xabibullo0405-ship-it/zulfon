@@ -38,6 +38,7 @@ src/Dashboard.jsx       Direktor ko'rsatkichlar paneli; Alerts.jsx — bildirish
 src/Drawings.jsx        Chizmalar kutubxonasi (blok/qavat/bo'lim, PDF ko'rish); direktor boshqaradi, hamma ko'radi
 src/Finance.jsx         Oylik moliyaviy hisobot (direktor va hisobchi), Excel
 src/Salaries.jsx, Floors.jsx, Tools.jsx, Cashbook.jsx   Oylik/avans, qavat haqi, asboblar, kirim-chiqim kitobi
+src/Consumption.jsx     Material nazorati: reja/fakt, tahlil, normalar (Excel); Requests.jsx — material so'rovlari; UsageFields.jsx
 src/Offline.jsx         Internet yo'q banneri; lib/offlineQueue.js — oflayn hisobot navbati (IndexedDB)
 src/ReportPhotos.jsx    Faqat kameradan olingan hisobot rasmlari
 src/lib/                supabase.js, staffRoles.js, pagedRows.js, materialBalances.js,
@@ -73,6 +74,9 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 - **Kirim/chiqim:** `cash_entries` + yopiq `finance-files` bucket (`finance_file_allowed`). Moliya hisobotida alohida ko'rsatiladi, hisobga aralashtirilmaydi.
 - **CloudProvider** yangi jadvallarni rolga qarab yuklaydi (`EXTRA_BY_ROLE`); yangi jadval qo'shsangiz `AdminScope.jsx` da ham filtr yozing.
 
+- **Material nazorati:** `work_types`, `material_norms` (obyekt + ish turi + material; `import_norms` atomar, 0 = o'chirish), `norm_changes`; sarfda `work_type_id/block_label/floor_label` (`consume_material_detailed` ichida `consume_material`). So'rovlar: `material_requests` + `material_request_lines` (brigadir `create_request` → prorab/direktor `decide_request` → omborchi `issue_request_line`, u `move_inventory` ni chaqiradi). Brigadir normani va ombor qoldig'ini ko'rmaydi (`material_catalogue`). Tahlil ekrani `consumption_data()` dan (narx faqat direktor/hisobchiga), hisob `lib/consumption.js`. Muhandis = lavozim "Muhandis" (`isEngineer`).
+- **Brauzer sinovi:** `tests/material-e2e.mjs` Supabase so'rovlarini haqiqiy migratsiyalar ishlayotgan PGlite'ga ulaydi; yangi oqimlar uchun shu usulni afzal ko'ring. Ishga tushirish: dev server + `BASE_URL`, `BROWSER_PATH` (o'rnatilgan Chrome bo'lsa `npx playwright install` shart emas), `SCREENSHOTS=papka`.
+
 ## Kod uslubi
 - Fayllar zich yoziladi: uzun satrlar, 1 bo‘shliq indent, `;` bilan qisqa ifodalar. Yangi kodni ham shu uslubda yozing, katta refaktor qilmang. Fayllarni to‘liq qayta yozmang — `Edit` bilan nuqtali o‘zgartiring.
 - Foydalanuvchiga ko‘rinadigan har bir matn `ui('...')` ichida, **o‘zbekcha matn kalit** bo‘ladi; ruscha tarjimani `src/i18n/ru.js` ga qo‘shing. Foydalanuvchi kiritgan matn tarjima qilinmaydi.
@@ -90,7 +94,7 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 - `tests/*.mjs` (DB): `@electric-sql/pglite` ichida `auth`/`storage` soxta sxemalari va barcha migratsiyalar ketma-ket bajariladi; RLS, rol ajratish, idempotentlik, admin whitelisti tekshiriladi. Yangi migratsiya yaratsangiz, mos testni qo‘shing.
 - `edge.mjs`, `customer-edge.mjs`: Edge Function handler’i soxta Auth Admin API bilan.
 - `pdf.mjs`, `material-report.mjs`, `material-balances.mjs`, `finance-report.mjs`: sof mantiq va fayl generatsiyasi. `finance.mjs` va `staff-pay.mjs` — yangi migratsiyalar (PGlite); `staff-pay-lib.mjs` — asbob/oylik/narxli hisobot mantig'i. `new-views.mjs` — yangi ekranlarni server tomonda render qilib tekshiradi.
-- `cloud-smoke.cjs`: Playwright, haqiqiy brauzer.
+- `cloud-smoke.cjs`: Playwright, haqiqiy brauzer (soxta HTTP). `material-control.mjs`, `material-control-lib.mjs`, `material-views.mjs` — material nazorati; `material-e2e.mjs` — brauzer + haqiqiy SQL.
 
 ## Maxfiylik va ehtiyot choralari
 - `SUPABASE_SERVICE_ROLE_KEY` / `sb_secret_*` hech qachon `VITE_*` ga yoki Git’ga tushmasin. `.env*` (`.env.example`dan tashqari) va `.private/` Git’da ignor qilingan.

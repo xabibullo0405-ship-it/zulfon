@@ -5,14 +5,21 @@ import {ui,getLocale} from './i18n/index.js';
 import React,{createContext,useContext,useEffect,useState,useCallback,useRef} from 'react';
 import {Building2,KeyRound,LogOut,RefreshCw,ArrowRight} from 'lucide-react';
 import {supabase,loginEmail} from './lib/supabase';
-import {staffRole} from './lib/staffRoles';
+import {staffRole,isEngineer} from './lib/staffRoles';
 // Tables added after the first release; each role loads only what its policies allow.
 const EXTRA_TABLES={salary_rates:['salaryRates','updated_at','employee_id'],salary_history:['salaryHistory'],payroll_entries:['payrollEntries'],floor_rates:['floorRates','updated_at','brigadier_id'],floor_works:['floorWorks'],floor_payments:['floorPayments'],tools:['tools'],tool_movements:['toolMovements'],cash_entries:['cashEntries']};
 const EXTRA_BY_ROLE={accountant:['salary_rates','salary_history','payroll_entries','floor_rates','floor_works','floor_payments','cash_entries'],foreman:['floor_works','tools','tool_movements'],brigadier:['floor_works','floor_rates','floor_payments','tools','tool_movements'],warehouse:['tools','tool_movements'],director:['tools','tool_movements','cash_entries'],admin:Object.keys(EXTRA_TABLES)};
+// Material control tables and read functions, with their own readiness flag.
+const MATERIAL_TABLES={work_types:['workTypes'],material_requests:['materialRequests'],material_request_lines:['requestLines']};
+const ALL_MATERIAL=Object.keys(MATERIAL_TABLES);
+const MATERIAL_BY_ROLE={accountant:['work_types'],foreman:ALL_MATERIAL,brigadier:ALL_MATERIAL,warehouse:ALL_MATERIAL,director:ALL_MATERIAL,engineer:ALL_MATERIAL,admin:ALL_MATERIAL};
+const MATERIAL_RPC={norm_status:'normStatus',material_catalogue:'catalogue'};
+const RPC_BY_ROLE={accountant:['norm_status'],foreman:['norm_status'],warehouse:['norm_status'],director:['norm_status'],admin:['norm_status'],engineer:['norm_status','material_catalogue'],brigadier:['material_catalogue']};
 async function loadExtras(role){
- const names=EXTRA_BY_ROLE[role]||[],data={},missing=[];
- await Promise.all(names.map(async table=>{const [name,order='created_at',key='id']=EXTRA_TABLES[table];const result=await pagedRows((from,to)=>supabase.from(table).select('*').order(order,{ascending:true}).order(key).range(from,to),500,key);if(result.error){data[name]=[];missing.push(table)}else data[name]=result.data}));
- return {data,ready:!missing.length};
+ const tables=EXTRA_BY_ROLE[role]||[],material=MATERIAL_BY_ROLE[role]||[],functions=RPC_BY_ROLE[role]||[],data={},missing=new Set();
+ const load=async(table,[name,order='created_at',key='id'])=>{const result=await pagedRows((from,to)=>supabase.from(table).select('*').order(order,{ascending:true}).order(key).range(from,to),500,key);if(result.error){data[name]=[];missing.add(table)}else data[name]=result.data};
+ await Promise.all([...tables.map(t=>load(t,EXTRA_TABLES[t])),...material.map(t=>load(t,MATERIAL_TABLES[t])),...functions.map(async fn=>{const result=await supabase.rpc(fn);data[MATERIAL_RPC[fn]]=result.error?[]:result.data||[];if(result.error)missing.add(fn)})]);
+ return {data,ready:!tables.some(t=>missing.has(t)),materialsReady:![...material,...functions].some(t=>missing.has(t))};
 }
 const Context=createContext(null);
 export const useCloud=()=>useContext(Context);
@@ -43,8 +50,8 @@ export function CloudProvider({children,employee,admin}){
    let directory=[],allocationLabels=[];if(operationsReady){const [contacts,labels]=await Promise.all([supabase.rpc('staff_directory'),supabase.rpc('allocation_labels')]);if(contacts.error||labels.error)throw contacts.error||labels.error;directory=contacts.data||[];allocationLabels=labels.data||[];}
    if(request!==version.current)return;
    const me=members.find(m=>m.id===session.user.id);if(!me)throw new Error('Hisobning bazadagi profili topilmadi. Administratorga murojaat qiling.');
-   const extras=await loadExtras(me.employment_status&&me.employment_status!=='employed'?'':staffRole(me));if(request!==version.current)return;
-   setSnapshot({members,reports,tasks,messages,projects,sales,documents,inventory,movements,workers,directory,allocationLabels,payroll,receiptCosts,accountingReady,me,schemaReady,operationsReady,extrasReady:extras.ready,extras:extras.data});setError('');
+   const extras=await loadExtras(me.employment_status&&me.employment_status!=='employed'?'':isEngineer(me)?'engineer':staffRole(me));if(request!==version.current)return;
+   setSnapshot({members,reports,tasks,messages,projects,sales,documents,inventory,movements,workers,directory,allocationLabels,payroll,receiptCosts,accountingReady,me,schemaReady,operationsReady,extrasReady:extras.ready,materialsReady:extras.materialsReady,extras:extras.data});setError('');
   }catch(e){if(request===version.current)setError(e.code==='42P01'||e.code==='PGRST205'?'Supabase jadvallari hali o‘rnatilmagan. SQL migratsiyasini bajaring.':e.message||'Ma’lumotlarni yuklab bo‘lmadi.')}
   finally{if(request===version.current)setLoading(false)}
  },[session]);
@@ -75,6 +82,6 @@ export function CloudProvider({children,employee,admin}){
  const setReports=async(fn)=>{const next=fn(reports);for(const r of next){const old=reports.find(o=>o.id===r.id);if(old&&old.status!==r.status)await rpc('review_report',{p_id:r.id})}};
  const setMessages=async(fn)=>{const next=fn(messages);for(const m of next)if(!messages.some(old=>old.id===m.id))await rpc('send_message',{p_recipient:m.conversation,p_body:m.text})};
  const extra=snapshot.extras||{};
- const value={queryRpc,rawMessages:snapshot.messages,extrasReady:snapshot.extrasReady,salaryRates:extra.salaryRates||[],salaryHistory:extra.salaryHistory||[],payrollEntries:extra.payrollEntries||[],floorRates:extra.floorRates||[],floorWorks:extra.floorWorks||[],floorPayments:extra.floorPayments||[],tools:extra.tools||[],toolMovements:extra.toolMovements||[],cashEntries:extra.cashEntries||[],accountingReady:snapshot.accountingReady,payroll:snapshot.payroll,receiptCosts:snapshot.receiptCosts,operationsReady:snapshot.operationsReady,documents:snapshot.documents,inventory:snapshot.inventory,movements:snapshot.movements,workers:snapshot.workers,directory:snapshot.directory,allocationLabels:snapshot.allocationLabels,projects:snapshot.projects,sales:snapshot.sales,schemaReady:snapshot.schemaReady,allPeople,people,reports,tasks,messages,accounts,profile,me:snapshot.me,members:snapshot.members,refresh,rpc,signOut,setTasks,setReports,setMessages,setProfile:saveProfile,saveProfile,error,setError,loading};
+ const value={queryRpc,rawMessages:snapshot.messages,extrasReady:snapshot.extrasReady,materialsReady:snapshot.materialsReady,workTypes:extra.workTypes||[],materialRequests:extra.materialRequests||[],requestLines:extra.requestLines||[],normStatus:extra.normStatus||[],catalogue:extra.catalogue||[],salaryRates:extra.salaryRates||[],salaryHistory:extra.salaryHistory||[],payrollEntries:extra.payrollEntries||[],floorRates:extra.floorRates||[],floorWorks:extra.floorWorks||[],floorPayments:extra.floorPayments||[],tools:extra.tools||[],toolMovements:extra.toolMovements||[],cashEntries:extra.cashEntries||[],accountingReady:snapshot.accountingReady,payroll:snapshot.payroll,receiptCosts:snapshot.receiptCosts,operationsReady:snapshot.operationsReady,documents:snapshot.documents,inventory:snapshot.inventory,movements:snapshot.movements,workers:snapshot.workers,directory:snapshot.directory,allocationLabels:snapshot.allocationLabels,projects:snapshot.projects,sales:snapshot.sales,schemaReady:snapshot.schemaReady,allPeople,people,reports,tasks,messages,accounts,profile,me:snapshot.me,members:snapshot.members,refresh,rpc,signOut,setTasks,setReports,setMessages,setProfile:saveProfile,saveProfile,error,setError,loading};
  return <Context.Provider value={value}>{ui(error&&<div className="cloud-error" role="alert">{ui(error)}<button onClick={()=>setError('')}>×</button></div>)}{ui(snapshot.me.app_role==='admin'?admin:snapshot.me.app_role==='director'?children:employee)}</Context.Provider>;
 }

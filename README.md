@@ -20,7 +20,7 @@ Ishchi papka: `/workspace/themelio`. Production: `npm run build`, natija `dist/`
 
 **[SUPABASE_SETUP.md](SUPABASE_SETUP.md)** qo‘llanmasini bajaring:
 
-1. SQL Editor’da `supabase/migrations/202610150001_initial.sql` migratsiyasini, keyin `202610150002_report_photos.sql` va `202610160001_fix_auth_metadata_timing.sql` va `202610160002_management_workflows.sql`, so‘ng `202610210001_site_operations.sql` va `202610220001_accounting_and_workers.sql`, keyin `202610240001_owner_admin.sql` va `202610260001_material_usage.sql`, so‘ng `202610260002_account_removal.sql` `202611010001_customer_cabinets.sql` va `202611100001_dashboard_documents_finance.sql` va `202611200001_staff_pay_tools_cashbook.sql` migratsiyalarini ketma-ket bajaring. Barchasi `supabase/migrations/` papkasida.
+1. SQL Editor’da `supabase/migrations/202610150001_initial.sql` migratsiyasini, keyin `202610150002_report_photos.sql` va `202610160001_fix_auth_metadata_timing.sql` va `202610160002_management_workflows.sql`, so‘ng `202610210001_site_operations.sql` va `202610220001_accounting_and_workers.sql`, keyin `202610240001_owner_admin.sql` va `202610260001_material_usage.sql`, so‘ng `202610260002_account_removal.sql` `202611010001_customer_cabinets.sql` va `202611100001_dashboard_documents_finance.sql` `202611200001_staff_pay_tools_cashbook.sql` va `202612020001_material_control.sql` migratsiyalarini ketma-ket bajaring. Barchasi `supabase/migrations/` papkasida.
 2. `supabase/functions/manage-members/index.ts` Edge Function’ni joylashtiring.
 3. Server kaliti bilan `npm run provision` bajarib 1 direktor + 9 xodim hisobini yarating. Parollar faqat Git’dan chiqarilgan `.private/` fayliga yoziladi.
 4. Saytda login, profil, hisobot yuborish va tasdiqlashni ikki qurilmada tekshiring.
@@ -30,6 +30,10 @@ Public loyiha URL/kaliti kodda sozlangan, `.env.example` orqali almashtirilishi 
 Eski mahalliy brauzer hisoblari serverga avtomatik ko‘chirilmaydi. Supabase o‘rnatilmaguncha haqiqiy tizim tayyor deb hisoblamang.
 
 ## Imkoniyatlar
+
+- **Material nazorati:** direktor yoki obyekt muhandisi har obyekt uchun ish turi bo‘yicha material normasini kiritadi (qo‘lda yoki Excel shablon orqali, saqlashdan oldin ko‘rib chiqiladi, o‘zgarishlar tarixi saqlanadi). Reja va fakt, normadan oshish ogohlantirishi, ish turi / brigada / blok-qavat / material bo‘yicha tahlil (direktor va hisobchida qiymati bilan) va Excel.
+- **Aniq sarf:** brigadir sarfni ish turi, blok va qavat bilan yozadi; eski erkin matnli yozuvlarni keyin ish turiga biriktirish mumkin.
+- **Material so‘rovi:** brigadir so‘raydi, prorab norma holatini ko‘rib tasdiqlaydi (miqdorni kamaytirishi yoki sabab bilan rad etishi mumkin), omborchi shu so‘rov bo‘yicha to‘liq yoki qismlab beradi.
 
 - O‘zbekcha/ruscha interfeys: pastki o‘ng burchakdagi O‘z / Рус tugmalari. Til shu brauzerda saqlanadi, formadagi ma’lumotlar va sessiya saqlanib qoladi. Ismlar va foydalanuvchi yozgan hisobotlar tarjima qilinmaydi. PDF yorliqlari tanlangan tilda chiqadi.
 

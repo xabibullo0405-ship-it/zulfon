@@ -71,3 +71,17 @@ form fieldset{border:0;padding:0;margin:0;min-width:0}.button-row{display:flex;g
 /* Long sidebar scrolls instead of hiding the lower sections */
 .sidebar{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3b5a5f transparent}.sidebar nav{flex:none}.sidebar-bottom{padding-bottom:20px;flex:none}
 .tools-panel h4{margin:16px 0 6px}.floors-workspace .site-table h3{padding:14px 16px 0;margin:0}
+
+/* Material control and requests */
+.norm-bar{position:relative;min-width:96px;height:18px;border-radius:9px;background:#eef2f1;overflow:hidden}
+.norm-bar i{position:absolute;inset:0 auto 0 0;background:#9fd3bd}.norm-bar.near i{background:#f4c47a}.norm-bar.over i{background:#ee9a94}
+.norm-bar span{position:relative;display:block;text-align:center;font-size:11px;line-height:18px}
+.consumption h3{margin:20px 0 10px}.consumption .panel.site-table{margin-top:10px}
+.norm-panel,.norm-history{padding:18px;margin-top:10px}.norm-panel fieldset{border:0;padding:0;margin:0}.norm-history summary{cursor:pointer;font-weight:600}
+.norm-preview{max-height:50vh;overflow:auto;margin:10px 0}.norm-preview td small{display:block}.site-dialog:has(.norm-preview){width:min(820px,calc(100vw - 24px))}
+.request-list{display:flex;flex-direction:column;gap:14px;margin-top:14px}.request-card{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.request-card h3{margin:0 0 4px;overflow-wrap:anywhere}.request-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.request-card form{display:flex;flex-direction:column;gap:10px}.request-card .issue-form{flex-direction:row;align-items:center;gap:8px}.issue-form input{width:110px}
+.request-card>.btn{align-self:flex-start}.request-card td input[type=number]{width:120px}
+.request-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:560px){.request-row{grid-template-columns:1fr}}

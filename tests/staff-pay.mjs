@@ -2,7 +2,7 @@ import {PGlite} from '@electric-sql/pglite';import {readFile,readdir} from 'node
 const db=new PGlite(),source=await readFile('tests/database.mjs','utf8'),blocks=[...source.matchAll(/await db.exec\(`([\s\S]*?)`\);/g)].map(m=>m[1]);
 await db.exec(blocks[0]);await db.exec(await readFile('supabase/migrations/202610150001_initial.sql','utf8'));await db.exec(blocks[1]);
 const files=(await readdir('supabase/migrations')).filter(f=>f.endsWith('.sql')&&f!=='202610150001_initial.sql').sort();
-assert.match(files.at(-1),/staff_pay_tools_cashbook/,'new migration must be the latest');
+assert.ok(files.some(f=>/staff_pay_tools_cashbook/.test(f)),'migration present');
 for(const file of files)await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
 const roles=['Direktor','Omborchi','Hisobchi','Brigadir','Brigadir','Prorab','Prorab','Admin','Brigadir','Brigadir','Brigadir'];
 const ids=roles.map((_,i)=>`94000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`);

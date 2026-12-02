@@ -3,6 +3,13 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Material nazorati va material so‘rovlari (2-dekabr)
+
+1. SQL Editor’da `supabase/migrations/202612020001_material_control.sql` ni bir marta bajaring (avval 202611200001 bajarilgan bo‘lishi shart; aks holda hech narsa o‘zgarmaydi).
+2. U qo‘shadi: ish turlari (9 ta tayyor), material normalari va tarixi, sarfda ish turi/blok/qavat, material so‘rovlari va tegishli funksiyalar; admin ro‘yxati yangilanadi.
+3. Vercel’ga yangi deploy qiling. Keyin: direktor → Material nazorati → obyektni tanlang → Normalar → shablonni yuklab, smetani to‘ldirib qayta yuklang.
+4. Migratsiyagacha brigadir sarfni eski usulda yozadi, yangi bo‘limlar "migratsiyani bajaring" xabarini ko‘rsatadi.
+
 ## Oylik, qavat to‘lovi, asboblar va kirim/chiqim (20-noyabr)
 
 1. SQL Editor’da `supabase/migrations/202611200001_staff_pay_tools_cashbook.sql` ni bir marta bajaring (avval 202611100001 bajarilgan bo‘lishi shart; aks holda hech narsa o‘zgarmaydi).

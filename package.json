@@ -8,12 +8,12 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "npm run test:db && npm run test:edge && npm run test:pdf && npm run test:ui && npm run test:customers:views",
-    "test:db": "node tests/database.mjs && node tests/repair-schema.mjs && node tests/create-director.mjs && node tests/diagnose-auth.mjs && node tests/workflows.mjs && node tests/site-operations.mjs && node tests/accounting.mjs && node tests/admin.mjs && node tests/material-usage.mjs && node tests/account-removal.mjs && node tests/customers.mjs && node tests/finance.mjs && node tests/staff-pay.mjs",
-    "test:ui": "node tests/material-balances.mjs && node tests/material-report.mjs && node tests/finance-report.mjs && node tests/staff-pay-lib.mjs && node tests/cloud-smoke.cjs",
+    "test:db": "node tests/database.mjs && node tests/repair-schema.mjs && node tests/create-director.mjs && node tests/diagnose-auth.mjs && node tests/workflows.mjs && node tests/site-operations.mjs && node tests/accounting.mjs && node tests/admin.mjs && node tests/material-usage.mjs && node tests/account-removal.mjs && node tests/customers.mjs && node tests/finance.mjs && node tests/staff-pay.mjs && node tests/material-control.mjs",
+    "test:ui": "node tests/material-balances.mjs && node tests/material-report.mjs && node tests/finance-report.mjs && node tests/staff-pay-lib.mjs && node tests/material-control-lib.mjs && node tests/cloud-smoke.cjs && node tests/material-e2e.mjs",
     "provision": "node scripts/provision-users.mjs",
     "test:edge": "node tests/edge.mjs && node tests/customer-edge.mjs",
     "test:pdf": "node tests/pdf.mjs",
-    "test:customers:views": "node tests/customer-views.mjs && node tests/new-views.mjs"
+    "test:customers:views": "node tests/customer-views.mjs && node tests/new-views.mjs && node tests/material-views.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",
