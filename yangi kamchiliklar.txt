@@ -1,0 +1,8 @@
+1.	Kunlik umumiy materiallar hisoboti va ishlar hisobotini olish imkoniyatini qo’shish kerak
+2.	Brigadirlar ishlatilgan materiallari alohida ko’rish imkoniyati
+3.	Direktordan hisobot tasdiqlashni olib tashlash kerak
+4.	Beton nazorati bo’limi qo’shish kerak
+5.	Brigadirlarga o’ziga qurish kerak bo’lgan bloklarni biriktirish funksiyasi
+6.	Materiallar nazorati bo’limini ko’rib chiqib asosiy muhim vazifasini aniqlash va uni qurilishda qanchalik kerakligini tahlil qilish kerak agar tahlil salbiy bo’lsa bu bo’limni olib tashlash kerak
+7.	Brigadirlarni qavatlar pulini direktorda ko’rinadigan bo’lishi kerak. Qaysi brigadirga qancha berilgani va qancha berilishi kerakligini ko’rishi kerak
+8.	Yangi hodim: Texnik nazoratchi – vazifasi direktordan keying o’rinda turuvchi hodim bo’lib u ham direktor kabineti bilan deyarli bir xil bo’ladi imkoniyatlari ham

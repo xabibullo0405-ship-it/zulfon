@@ -3,6 +3,19 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Texnik nazoratchi roli (12-dekabr)
+
+1. SQL Editor’da `supabase/migrations/202612120002_technical_supervisor.sql` ni bir marta bajaring (avval 202612120001 bajarilgan bo‘lishi shart).
+2. Direktor yoki admin "Lavozim yaratish" oynasida lavozim nomini `Texnik nazoratchi` deb tanlab login-parol yaratadi. Hisob 9 ta xodim o‘rnidan birini egallaydi.
+3. Bu xodim direktor kabinetini ochadi: obyekt, hisobot, topshiriq, ombor, moliya, chizma, material nazorati. Hisob yaratish, parol tiklash, ishdan bo‘shatish va o‘chirish faqat direktorda qoladi. Brigadir hisobotini baribir faqat prorab tasdiqlaydi.
+
+## Hisobot tasdiqlash prorabga o‘tdi (12-dekabr)
+
+1. SQL Editor’da `supabase/migrations/202612120001_report_approval.sql` ni bir marta bajaring (avval 202612020001 bajarilgan bo‘lishi shart).
+2. Endi brigadir hisoboti shu obyekt prorabining tasdig‘ini kutadi; prorab, omborchi, hisobchi va boshqalarning hisoboti darhol "Qabul qilindi" bo‘ladi. Prorabi yo‘q obyektda brigadir hisoboti ham darhol qabul qilinadi.
+3. Direktor hisobotni tasdiqlay yoki qaytara olmaydi, faqat ko‘radi. Bajarilishi kerak bo‘lgan eski "Tekshirish kerak" hisobotlar (prorab tasdiqlay olmaydiganlari) avtomatik "Qabul qilindi" bo‘ladi.
+4. Vercel’ga yangi deploy qiling: prorab kabinetida "Brigada hisobotlari" bo‘limi paydo bo‘ladi.
+
 ## Material nazorati va material so‘rovlari (2-dekabr)
 
 1. SQL Editor’da `supabase/migrations/202612020001_material_control.sql` ni bir marta bajaring (avval 202611200001 bajarilgan bo‘lishi shart; aks holda hech narsa o‘zgarmaydi).

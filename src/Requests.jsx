@@ -12,7 +12,7 @@ const day=v=>new Date(v).toLocaleDateString(getLocale(),{timeZone:'Asia/Tashkent
 // Material requests: the brigadier asks, the foreman approves, the warehouse issues against it.
 export function Requests(){
  const {me,materialRequests,requestLines,workTypes,inventory,catalogue,allocationLabels,directory,projects,normStatus,rpc,materialsReady}=useCloud();
- const role=staffRole(me),brigadier=role==='brigadier',warehouse=role==='warehouse',decider=['foreman','director','admin'].includes(role);
+ const role=staffRole(me),brigadier=role==='brigadier',warehouse=role==='warehouse',decider=['foreman','director','admin','supervisor'].includes(role);
  const [tab,setTab]=useState(warehouse?'approved':'pending'),[dialog,setDialog]=useState(null),[rows,setRows]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const op=useRef(null),issueIds=useRef(new Map());
  const label=id=>inventory.find(i=>i.id===id)||catalogue.find(i=>i.id===id)||allocationLabels.find(i=>i.id===id)||{name:'—',unit:''};

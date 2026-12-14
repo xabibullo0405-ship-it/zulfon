@@ -1,11 +1,11 @@
 import React from 'react';
 import {useCloud,CloudScope} from './CloudProvider';
-import {staffRole,isEngineer} from './lib/staffRoles';
+import {staffRole,isEngineer,isSupervisor} from './lib/staffRoles';
 import {supabase} from './lib/supabase';
 import {getLocale} from './i18n';
 export function AdminScope({target,children,onExit}){
- const full=useCloud(),director=target.app_role==='director',role=staffRole(target),site=target.project_id;
- const reports=full.reports.filter(r=>director||r.person===target.id),tasks=full.tasks.filter(t=>director||t.person===target.id);
+ const full=useCloud(),director=target.app_role==='director'||isSupervisor(target),role=staffRole(target),site=target.project_id;
+ const reports=full.reports.filter(r=>director||r.person===target.id||(role==='foreman'&&site&&r.project===site&&staffRole(full.members.find(m=>m.id===r.person)||{})==='brigadier')),tasks=full.tasks.filter(t=>director||t.person===target.id);
  const queryRpc=(name,args={})=>supabase.rpc('admin_act',{p_target:target.id,p_action:name,p_args:args});
  const rpc=async(name,args)=>{const {data,error}=await queryRpc(name,args);if(error)throw Object.assign(new Error(error.message),{code:error.code});await full.refresh();return data};
  const saveProfile=d=>rpc('complete_profile',{p_name:d.name,p_phone:d.phone||'',p_email:d.email,p_address:d.address||'',p_birth_date:d.birthDate||null});

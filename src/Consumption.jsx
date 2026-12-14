@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Gauge,Download,RefreshCw,Upload,Plus} from 'lucide-react';
 import {useCloud,todayCloud} from './CloudProvider';
 import {ui,getLocale} from './i18n/index.js';
-import {isEngineer,staffRole} from './lib/staffRoles';
+import {isEngineer,isSupervisor,staffRole} from './lib/staffRoles';
 import {planFact,materialTotals,usageEntries,inPeriod,averagePrices,analyse,names,previewNorms} from './lib/consumption.js';
 import {Dialog,ErrorBox} from './SiteOperations';
 import {PlaceFields} from './UsageFields.jsx';
@@ -17,7 +17,7 @@ function Bar({percent,status}){return percent===null?'—':<div className={`norm
 function Table({head,children,empty,count}){return <div className="panel site-table"><table><thead><tr>{head.map(([label,num])=><th key={label} className={num?'num':''}>{ui(label)}</th>)}</tr></thead><tbody>{children}</tbody></table>{!count&&<p className="empty">{ui(empty)}</p>}</div>}
 
 export function ConsumptionView({data,me,projectId,setProjectId,mutate,startTab='plan'}){
- const manager=['director','admin'].includes(me.app_role)||isEngineer(me),canFile=manager||staffRole(me)==='foreman';
+ const manager=['director','admin'].includes(me.app_role)||isEngineer(me)||isSupervisor(me),canFile=manager||staffRole(me)==='foreman';
  const [tab,setTab]=useState(startTab),[month,setMonth]=useState(todayCloud().slice(0,7)),[allTime,setAllTime]=useState(false),[group,setGroup]=useState('work'),[problems,setProblems]=useState(false);
  const [filing,setFiling]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const n=names(data),period=allTime?'':month;

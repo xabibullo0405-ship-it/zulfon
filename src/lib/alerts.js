@@ -13,15 +13,16 @@ export function buildAlerts({role,tasks=[],reports=[],inventory=[],people=[],wor
  const overuse=()=>add('overuse','danger','Normadan oshgan materiallar',overspent(normStatus).length,'Haqiqiy sarf rejadagi miqdordan oshdi.','materials');
  if(role==='director'){
   overuse();add('requests','info','Kutilayotgan material so‘rovlari',waiting,'Brigadirlar so‘rovi tasdiq kutmoqda.','requests');
-  add('review','warning','Tekshirilishi kerak hisobotlar',reports.filter(r=>r.status==='review').length,'Hisobotlar tasdiqlashingizni kutmoqda.','reports');
+  add('review','info','Prorab tasdig‘ini kutayotgan hisobotlar',reports.filter(r=>r.status==='review').length,'Brigadirlar hisobotini obyekt prorabi tasdiqlaydi.','reports');
   add('overdue','danger','Muddati o‘tgan topshiriqlar',overdue.length,'Topshiriq muddati o‘tgan, bajarilishi 100% emas.','tasks');
   add('soon','warning','Muddati yaqin topshiriqlar',soon.length,'2 kun ichida tugaydigan topshiriqlar.','tasks');
   add('stock','danger','Kam qolgan materiallar',lowStock(inventory).length,'Omborda qoldiq minimal darajaga yetgan.','warehouse');
-  add('missing','info','Bugun hisobot bermaganlar',people.filter(p=>!p.report).length,'Xodimlardan bugungi hisobot kutilmoqda.','people');
+  add('missing','info','Bugun hisobot bermaganlar',people.filter(p=>p.reportDue!==false&&!p.report).length,'Xodimlardan bugungi hisobot kutilmoqda.','people');
  }else{
   add('overdue','danger','Muddati o‘tgan topshiriqlaringiz',overdue.length,'Topshiriq muddati o‘tgan, bajarilishi 100% emas.','tasks');
   add('soon','warning','Muddati yaqin topshiriqlar',soon.length,'2 kun ichida tugaydigan topshiriqlar.','tasks');
-  add('rejected','danger','Bekor qilingan hisobotlar',reports.filter(r=>r.status==='rejected').length,'Direktor hisobotni qaytargan. Sababini ko‘ring.','work');
+  add('rejected','danger','Bekor qilingan hisobotlar',reports.filter(r=>r.status==='rejected').length,'Prorab hisobotni qaytargan. Sababini ko‘ring.','work');
+  if(role==='foreman')add('crew','warning','Tasdiqlashingiz kerak hisobotlar',reports.filter(r=>r.status==='review').length,'Brigadirlar hisobotlari tasdiq kutmoqda.','crew');
   if(role==='foreman')add('requests','warning','Tasdiqlash kerak material so‘rovlari',waiting,'Brigadirlar so‘rovi tasdiq kutmoqda.','requests');
   if(role==='warehouse')add('requests','warning','Berilishi kerak material so‘rovlari',approved,'Prorab tasdiqlagan so‘rovlar bo‘yicha material bering.','requests');
   if(role==='brigadier')add('requests','info','Tasdiqlangan so‘rovlaringiz',approved,'Omborchidan materialni oling.','requests');

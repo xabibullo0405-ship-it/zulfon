@@ -39,6 +39,7 @@ src/Drawings.jsx        Chizmalar kutubxonasi (blok/qavat/bo'lim, PDF ko'rish); 
 src/Finance.jsx         Oylik moliyaviy hisobot (direktor va hisobchi), Excel
 src/Salaries.jsx, Floors.jsx, Tools.jsx, Cashbook.jsx   Oylik/avans, qavat haqi, asboblar, kirim-chiqim kitobi
 src/Consumption.jsx     Material nazorati: reja/fakt, tahlil, normalar (Excel); Requests.jsx — material so'rovlari; UsageFields.jsx
+src/CrewReports.jsx      Prorab: brigadir hisobotlarini tasdiqlash/qaytarish
 src/Offline.jsx         Internet yo'q banneri; lib/offlineQueue.js — oflayn hisobot navbati (IndexedDB)
 src/ReportPhotos.jsx    Faqat kameradan olingan hisobot rasmlari
 src/lib/                supabase.js, staffRoles.js, pagedRows.js, materialBalances.js,
@@ -76,6 +77,10 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 
 - **Material nazorati:** `work_types`, `material_norms` (obyekt + ish turi + material; `import_norms` atomar, 0 = o'chirish), `norm_changes`; sarfda `work_type_id/block_label/floor_label` (`consume_material_detailed` ichida `consume_material`). So'rovlar: `material_requests` + `material_request_lines` (brigadir `create_request` → prorab/direktor `decide_request` → omborchi `issue_request_line`, u `move_inventory` ni chaqiradi). Brigadir normani va ombor qoldig'ini ko'rmaydi (`material_catalogue`). Tahlil ekrani `consumption_data()` dan (narx faqat direktor/hisobchiga), hisob `lib/consumption.js`. Muhandis = lavozim "Muhandis" (`isEngineer`).
 - **Brauzer sinovi:** `tests/material-e2e.mjs` Supabase so'rovlarini haqiqiy migratsiyalar ishlayotgan PGlite'ga ulaydi; yangi oqimlar uchun shu usulni afzal ko'ring. Ishga tushirish: dev server + `BASE_URL`, `BROWSER_PATH` (o'rnatilgan Chrome bo'lsa `npx playwright install` shart emas), `SCREENSHOTS=papka`.
+
+- **Hisobot tasdiqlash:** brigadir hisoboti `review` holatida prorabni kutadi, boshqalarniki darhol `accepted` (trigger `themelio_report_status`, `report_start_status()`; obyektda prorab bo'lmasa ham `accepted`). `decide_report` faqat shu obyekt prorabi va faqat brigadir hisoboti uchun (`can_review_report`); direktor tasdiqlay olmaydi, faqat o'qiydi. RLS va `report-photos` Storage siyosatiga prorab o'qishi qo'shilgan. Direktor-darajasidagi yangi rol (texnik nazoratchi) qo'shilsa, hisobot va rasm o'qish siyosatlariga ham qo'shing.
+
+- **Texnik nazoratchi:** lavozim matni "Texnik nazoratchi" (`isSupervisor`, SQL `is_supervisor()`), `app_role` baribir `employee`. SQL `is_director()` endi direktor, admin va nazoratchini qamraydi (RLS, Storage, RPC). Faqat hisob boshqaruvi `is_account_manager()` bilan cheklangan (`set_employee_state`; Edge Function allaqachon employee'ni rad etadi). Frontendda nazoratchi `App` (direktor kabineti) ochadi; hisob yaratish/parol/bo'shatish tugmalari `isSupervisor` bilan yashiriladi. `staff_role()` 'supervisor' qaytaradi. Direktor huquqini taqsimlaydigan yangi funksiya yozsangiz `is_director()` yoki `is_account_manager()` dan birini ongli tanlang.
 
 ## Kod uslubi
 - Fayllar zich yoziladi: uzun satrlar, 1 bo‘shliq indent, `;` bilan qisqa ifodalar. Yangi kodni ham shu uslubda yozing, katta refaktor qilmang. Fayllarni to‘liq qayta yozmang — `Edit` bilan nuqtali o‘zgartiring.

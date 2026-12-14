@@ -16,7 +16,7 @@ const base={projects,documents,inventory,tasks,reports:[{id:'r',status:'review',
 const scope=(me,extra,node)=>renderToStaticMarkup(<CloudScope value={{...base,me,...extra}}>{node}</CloudScope>);
 const director={id:'d',app_role:'director',position:'Direktor'};
 let html=scope(director,{},<Dashboard onNavigate={()=>{}}/>);
-for(const text of ['Zulfon Residence','40%','60','Kam qolgan materiallar','Muddati o‘tgan topshiriqlar','Tekshirilishi kerak hisobotlar'])assert(html.includes(text),'Dashboard: '+text);
+for(const text of ['Zulfon Residence','40%','60','Kam qolgan materiallar','Muddati o‘tgan topshiriqlar','Prorab tasdig‘ini kutayotgan hisobotlar'])assert(html.includes(text),'Dashboard: '+text);
 html=scope(director,{},<Drawings manage/>);
 for(const text of ['Reja A1','Elektr B','Eski hujjat','Chizma qo‘shish','Barcha bloklar','A blok','B blok','Blok/qavat belgilanmagan'])assert(html.includes(text),'Drawings(director): '+text);
 html=scope({id:'e',app_role:'employee',position:'Brigadir',project_id:'p1'},{},<Drawings/>);

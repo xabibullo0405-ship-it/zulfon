@@ -15,7 +15,7 @@ export function Dashboard({onNavigate}){
  const low=lowStock(inventory),overdue=tasks.filter(t=>t.status!=='done'&&Number(t.progress)<100&&t.due<today);
  const progress=projects.length?Math.round(projects.reduce((s,p)=>s+Number(p.progress||0),0)/projects.length):0;
  const debt=sales.reduce((s,x)=>s+Math.max(0,Number(x.price)-Number(x.paid)),0);
- const waiting=people.filter(p=>!p.report).length;
+ const waiting=people.filter(p=>p.reportDue!==false&&!p.report).length;
  const daysLeft=p=>p.planned_finish?Math.ceil((Date.parse(p.planned_finish)-Date.parse(today))/86400000):null;
  return <>
   <div className="stats-grid">
@@ -24,7 +24,7 @@ export function Dashboard({onNavigate}){
    <Kpi icon={ClipboardList} color="rose" label="Muddati o‘tgan topshiriqlar" value={overdue.length} unit="ta" foot={overdue.length?'Tezda ko‘rib chiqing':'Kechikish yo‘q'} onClick={()=>onNavigate('tasks')}/>
    <Kpi icon={Package} color="lavender" label="Kam qolgan materiallar" value={low.length} unit="ta" foot={low.length?'Omborni to‘ldirish kerak':'Qoldiq yetarli'} onClick={()=>onNavigate('warehouse')}/>
    <Kpi icon={Gauge} color="rose" label="Normadan oshgan materiallar" value={over.length} unit="ta" foot={over.length?'Material nazoratini ko‘ring':'Reja doirasida'} onClick={()=>onNavigate('materials')}/>
-   <Kpi icon={TriangleAlert} color="sand" label="Tekshirish kerak hisobotlar" value={reports.filter(r=>r.status==='review').length} unit="ta" foot="Sizning tasdiqingiz kutilmoqda" onClick={()=>onNavigate('reports')}/>
+   <Kpi icon={TriangleAlert} color="sand" label="Prorab tasdig‘ini kutayotgan hisobotlar" value={reports.filter(r=>r.status==='review').length} unit="ta" foot="Brigadirlar hisobotlari" onClick={()=>onNavigate('reports')}/>
    <Kpi icon={Wallet} color="mint" label="Mijozlar qarzi" value={fmt(debt)} unit="so‘m" foot="Barcha sotuvlar bo‘yicha" onClick={()=>onNavigate('sales')}/>
   </div>
   <div className="dashboard-grid">

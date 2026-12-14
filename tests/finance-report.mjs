@@ -43,7 +43,7 @@ assert.equal(buildFinanceReport({data:{},year:2026,month:1}).summary.expenses,0)
 assert.deepEqual(lowStock(data.items).map(i=>i.id),[item1],'Stock at or below minimum; 0 minimum means no alert');
 const today='2026-11-10',tasks=[{status:'late',progress:10,due:'2026-11-08'},{status:'progress',progress:50,due:'2026-11-11'},{status:'progress',progress:50,due:'2026-11-30'},{status:'done',progress:100,due:'2026-11-01'}];
 const dir=buildAlerts({role:'director',tasks,reports:[{status:'review'},{status:'accepted'}],inventory:data.items,people:[{report:false},{report:true}],today});
-assert.deepEqual(dir.map(a=>[a.id,a.count]),[['overdue',1],['stock',1],['review',1],['soon',1],['missing',1]]);
+assert.deepEqual(dir.map(a=>[a.id,a.count]),[['overdue',1],['stock',1],['soon',1],['review',1],['missing',1]]);
 const worker=buildAlerts({role:'brigadier',tasks,reports:[{status:'rejected'}],inventory:data.items,today});assert.deepEqual(worker.map(a=>a.id),['overdue','rejected','soon'],'Brigadier never sees stock alerts');
 assert.ok(buildAlerts({role:'warehouse',tasks:[],reports:[],inventory:data.items,today}).some(a=>a.id==='stock'));
 assert.deepEqual(buildAlerts({role:'foreman',tasks:[],reports:[],inventory:[],workers:[{status:'pending'},{status:'approved'}],today}).map(a=>[a.id,a.count]),[['workers',1]]);
