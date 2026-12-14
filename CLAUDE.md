@@ -70,7 +70,7 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 - **admin_act** yangi migratsiyada `pg_get_functiondef` + `replace` bilan yangilanadi (to'liq nusxa ko'chirilmaydi). Yangi RPC qo'shsangiz shu usuldan foydalaning va `tests/finance.mjs` dagi kabi tekshiring.
 
 - **Oylik:** `salary_history` (oshirishlar tarixi) + `payroll` (oy qatori: oylik, to'langan) + `payroll_entries` (premya/avans/to'lovlar). Premya = avans: oylikdan ayriladi (qo'shilmaydi). Hisob `lib/salary.js`. Brigadirlar oylik olmaydi.
-- **Qavat haqi:** `floor_rates` + `floor_works` (summa tugatilgan paytdagi narxda saqlanadi) + `floor_payments`. Prorab `complete_floor`, hisobchi narx va to'lov. Moliya hisobotiga hisoblangan xarajat sifatida kiradi.
+- **Qavat haqi:** `floor_rates` + `floor_works` (summa tugatilgan paytdagi narxda saqlanadi) + `floor_payments`. Prorab `complete_floor`, hisobchi narx va to'lov. Direktor/nazoratchi faqat o'qiydi (`Floors` dagi `overseer`, `*_director_read` siyosatlari). Moliya hisobotiga hisoblangan xarajat sifatida kiradi.
 - **Asboblar:** `tools` + `tool_movements` (add/loan/return/lost/write_off, butun son). Qoldiq `lib/toolStock.js`; `move_tool` jadvalni `for update` bilan qulflaydi.
 - **Kirim/chiqim:** `cash_entries` + yopiq `finance-files` bucket (`finance_file_allowed`). Moliya hisobotida alohida ko'rsatiladi, hisobga aralashtirilmaydi.
 - **CloudProvider** yangi jadvallarni rolga qarab yuklaydi (`EXTRA_BY_ROLE`); yangi jadval qo'shsangiz `AdminScope.jsx` da ham filtr yozing.

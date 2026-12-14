@@ -1103,5 +1103,12 @@ export default {
   "Texnik nazoratchi": "Технический надзор",
   "Texnik nazoratchi kabineti": "Кабинет технического надзора",
   "Texnik nazoratchi kabineti ma’lumotlari": "Данные кабинета технического надзора",
-  "Talab qilinmaydi": "Не требуется"
+  "Talab qilinmaydi": "Не требуется",
+  "Brigadir qavat haqi": "Оплата бригадиров за этажи",
+  "Hisoblangan, berilgan va qolgan summa.": "Начислено, выдано и остаток.",
+  "Qaysi brigadirga qancha hisoblangan, qancha berilgan va qancha berilishi kerakligi. Qavatni prorab kiritadi, to‘lovni hisobchi qiladi.": "Сколько начислено каждому бригадиру, сколько выдано и сколько ещё нужно выдать. Этаж вносит прораб, оплату проводит бухгалтер.",
+  "Brigadirlar bo‘yicha": "По бригадирам",
+  "Berilishi kerak": "Нужно выдать",
+  "To‘lovlar tarixi": "История выплат",
+  "Hali to‘lov qilinmagan.": "Выплат пока не было."
 };

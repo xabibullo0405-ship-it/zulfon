@@ -71,7 +71,7 @@ await assert.rejects(db.query('select public.pay_floor($1,$2,2000000.01)',[n(31)
 await as(5);await assert.rejects(db.query('select public.remove_floor_work($1)',[n(20)]),/o‘chirib bo‘lmaydi/);await db.query('select public.remove_floor_work($1)',[n(23)]);assert.equal((await rows('select * from public.floor_works')).length,2,'Unpaid floor can be removed');
 await as(3);assert.equal((await rows('select * from public.floor_works')).length,2,'Brigadier reads own floors');assert.equal((await rows('select * from public.floor_rates')).length,1);assert.equal((await rows('select * from public.floor_payments')).length,1);
 await as(4);assert.equal((await rows('select * from public.floor_works')).length+(await rows('select * from public.floor_rates')).length+(await rows('select * from public.floor_payments')).length,0,'Other brigadiers see nothing');
-await as(0);assert.equal((await rows('select * from public.floor_works')).length,0);
+await as(0);assert.equal((await rows('select * from public.floor_works')).length,2,'Director reads every floor (read only since 202612140001)');
 
 // ---------- 4. borrowed tools ----------
 await deny(2,"select public.save_tool(null,'Bolg‘a')",[],/Omborchi/);

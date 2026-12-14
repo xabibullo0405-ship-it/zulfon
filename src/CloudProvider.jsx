@@ -8,7 +8,7 @@ import {supabase,loginEmail} from './lib/supabase';
 import {staffRole,isEngineer,isSupervisor} from './lib/staffRoles';
 // Tables added after the first release; each role loads only what its policies allow.
 const EXTRA_TABLES={salary_rates:['salaryRates','updated_at','employee_id'],salary_history:['salaryHistory'],payroll_entries:['payrollEntries'],floor_rates:['floorRates','updated_at','brigadier_id'],floor_works:['floorWorks'],floor_payments:['floorPayments'],tools:['tools'],tool_movements:['toolMovements'],cash_entries:['cashEntries']};
-const EXTRA_BY_ROLE={accountant:['salary_rates','salary_history','payroll_entries','floor_rates','floor_works','floor_payments','cash_entries'],foreman:['floor_works','tools','tool_movements'],brigadier:['floor_works','floor_rates','floor_payments','tools','tool_movements'],warehouse:['tools','tool_movements'],director:['tools','tool_movements','cash_entries'],admin:Object.keys(EXTRA_TABLES)};
+const EXTRA_BY_ROLE={accountant:['salary_rates','salary_history','payroll_entries','floor_rates','floor_works','floor_payments','cash_entries'],foreman:['floor_works','tools','tool_movements'],brigadier:['floor_works','floor_rates','floor_payments','tools','tool_movements'],warehouse:['tools','tool_movements'],director:['tools','tool_movements','cash_entries','floor_rates','floor_works','floor_payments'],admin:Object.keys(EXTRA_TABLES)};
 // Material control tables and read functions, with their own readiness flag.
 const MATERIAL_TABLES={work_types:['workTypes'],material_requests:['materialRequests'],material_request_lines:['requestLines']};
 const ALL_MATERIAL=Object.keys(MATERIAL_TABLES);

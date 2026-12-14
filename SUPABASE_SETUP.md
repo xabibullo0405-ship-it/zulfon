@@ -3,6 +3,12 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Brigadir qavat haqi direktorda (14-dekabr)
+
+1. SQL Editor’da `supabase/migrations/202612140001_director_floor_pay.sql` ni bir marta bajaring (avval 202612120002 bajarilgan bo‘lishi shart).
+2. Direktor va texnik nazoratchi menyusida "Brigadir qavat haqi" bo‘limi paydo bo‘ladi. SQL bajarilmaguncha bo‘lim bo‘sh ko‘rinadi.
+3. Ular faqat ko‘radi: qavatni prorab kiritadi, narx va to‘lovni hisobchi qiladi.
+
 ## Texnik nazoratchi roli (12-dekabr)
 
 1. SQL Editor’da `supabase/migrations/202612120002_technical_supervisor.sql` ni bir marta bajaring (avval 202612120001 bajarilgan bo‘lishi shart).
