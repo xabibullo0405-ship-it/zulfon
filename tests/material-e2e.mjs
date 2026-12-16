@@ -9,7 +9,7 @@ const base=process.env.BASE_URL||'http://localhost:3000',api='https://pumkmcpekr
 const db=new PGlite(),source=await readFile('tests/database.mjs','utf8'),blocks=[...source.matchAll(/await db.exec\(`([\s\S]*?)`\);/g)].map(m=>m[1]);
 await db.exec(blocks[0]);await db.exec(await readFile('supabase/migrations/202610150001_initial.sql','utf8'));await db.exec(blocks[1]);
 for(const file of (await readdir('supabase/migrations')).filter(f=>f.endsWith('.sql')&&f!=='202610150001_initial.sql').sort())await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
-const people={direktor:'Direktor',ombor:'Omborchi',brigadir:'Brigadir',prorab:'Prorab'},ids={};let n=0;
+const people={direktor:'Direktor',ombor:'Omborchi',brigadir:'Brigadir',prorab:'Prorab',hisobchi:'Hisobchi'},ids={};let n=0;
 // One database connection: requests are answered one at a time, each as its own user.
 let queue=Promise.resolve();
 const asUser=(id,fn)=>{const run=queue.then(async()=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated');return fn()});queue=run.catch(()=>{});return run};
@@ -110,6 +110,13 @@ try{
  await director.locator('.daily-work').getByText('Suvoq ishlari bajarildi').waitFor();await director.locator('.daily-usage').getByRole('cell',{name:'105 qop',exact:true}).waitFor();await shot(director,'4-daily');
  for(const [name,file] of [['Excel yuklab olish',/kunlik.*\.xlsx$/],['PDF yuklab olish',/kunlik.*\.pdf$/]]){const got=director.waitForEvent('download');await director.locator('.daily').getByRole('button',{name,exact:true}).click();assert.match((await got).suggestedFilename(),file)}
  await foreman.reload();await tab(foreman,'Kunlik hisobot').click();await foreman.locator('.daily-work').getByText('Kun yakuni').waitFor();await shot(foreman,'4-daily-tablet');
+ // Concrete: the foreman records a pour, the accountant prices it, the director reads and downloads the month.
+ await foreman.reload();await tab(foreman,'Beton nazorati').click();await button(foreman,'Beton kiritish').click();
+ const pour=foreman.getByRole('dialog');await pour.locator('select[name=block]').selectOption('A blok');await pour.locator('input[name=floor]').fill('3-qavat');await pour.locator('input[name=part]').fill('Plita (yopma)');await pour.locator('input[name=volume]').fill('24.5');await pour.locator('input[name=grade]').fill('M300');await pour.locator('select[name=brigadier]').selectOption({label:'Brigadir Sinov'});await pour.locator('input[name=supplier]').fill('Toshkent beton');await pour.locator('input[name=truck]').fill('01A123BC');
+ await shot(foreman,'4-concrete-form');await pour.getByRole('button',{name:'Saqlash',exact:true}).click();await pour.waitFor({state:'hidden'});await foreman.locator('.concrete-entries').getByRole('cell',{name:'Toshkent beton · 01A123BC'}).waitFor();await shot(foreman,'4-concrete-foreman');
+ const accountant=await open('hisobchi');await tab(accountant,'Beton nazorati').click();await button(accountant,'Narx kiritish').click();const cost=accountant.getByRole('dialog');await cost.locator('input[name=total]').fill('14700000');await cost.getByRole('button',{name:'Saqlash',exact:true}).click();await cost.waitFor({state:'hidden'});await button(accountant,'Narxni o‘zgartirish').waitFor();
+ await director.reload();await director.locator('.nav-item').filter({hasText:'Beton nazorati'}).click();await director.locator('.concrete-total').getByText(/14\D700\D000/).waitFor();await director.locator('.concrete-parts').getByRole('cell',{name:'Plita (yopma)',exact:true}).waitFor();await shot(director,'4-concrete-director');
+ for(const [name,file] of [['Excel yuklab olish',/beton.*\.xlsx$/],['PDF yuklab olish',/beton.*\.pdf$/]]){const got=director.waitForEvent('download');await director.locator('.concrete').getByRole('button',{name,exact:true}).click();assert.match((await got).suggestedFilename(),file)}
  // Director sees the overspend, the money value and downloads the report.
  await director.reload();await director.locator('.kpi-card').filter({hasText:'Normadan oshgan materiallar'}).locator('.stat-value').filter({hasText:'1'}).waitFor();await shot(director,'5-dashboard');
  await director.locator('.nav-item').filter({hasText:'Material nazorati'}).click();await director.locator('.consumption .badge.danger').filter({hasText:'Normadan oshgan'}).waitFor();await director.getByText('105%').first().waitFor();await shot(director,'6-plan-fact');

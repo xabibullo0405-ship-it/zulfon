@@ -1,6 +1,6 @@
 import React from 'react';
 import {ui} from './i18n/index.js';
-const floors=n=>['Yerto‘la',...Array.from({length:Math.min(Number(n)||0,60)},(_,i)=>`${i+1}-qavat`),'Tom'];
+export const floors=n=>['Yerto‘la',...Array.from({length:Math.min(Number(n)||0,60)},(_,i)=>`${i+1}-qavat`),'Tom'];
 const blocks=n=>Array.from({length:Math.min(Number(n)||0,26)},(_,i)=>`${String.fromCharCode(65+i)} blok`);
 // Work type + block + floor, shared by usage records, requests and filing of old records.
 // allowed: a brigadier picks only the assigned blocks.

@@ -86,6 +86,8 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 
 - **Kunlik hisobot:** `DailyReport.jsx` (direktor, nazoratchi; prorab o‘z obyekti va o‘ziga ko‘rinadigan hisobotlar). Hisob `lib/dailyReport.js` (material `consumption_data()` dan, ish hisobotlari snapshot’dan; kun chegarasi Toshkent vaqti), Excel `dailyXlsx.js`, PDF `dailyPdf.js`, umumiy sarlavhalar `dailyText.js`. Yangi SQL yo‘q.
 
+- **Beton nazorati:** `concrete_pours` (prorab: `add_concrete`, `cancel_concrete`; yozuv o‘chirilmaydi, `cancelled_at`) + `concrete_costs` (hisobchi: `set_concrete_price`; narx bor yozuvni bekor qilib bo‘lmaydi; prorab narxni ko‘rmaydi). `Concrete.jsx`, `lib/concrete.js`, `concreteFiles.js`; PDF jadvallari `lib/pdfSheet.js` (kunlik hisobot bilan umumiy). Beton narxi moliya hisobotiga kirmaydi. Bayroq `concreteReady`.
+
 - **Texnik nazoratchi:** lavozim matni "Texnik nazoratchi" (`isSupervisor`, SQL `is_supervisor()`), `app_role` baribir `employee`. SQL `is_director()` endi direktor, admin va nazoratchini qamraydi (RLS, Storage, RPC). Faqat hisob boshqaruvi `is_account_manager()` bilan cheklangan (`set_employee_state`; Edge Function allaqachon employee'ni rad etadi). Frontendda nazoratchi `App` (direktor kabineti) ochadi; hisob yaratish/parol/bo'shatish tugmalari `isSupervisor` bilan yashiriladi. `staff_role()` 'supervisor' qaytaradi. Direktor huquqini taqsimlaydigan yangi funksiya yozsangiz `is_director()` yoki `is_account_manager()` dan birini ongli tanlang.
 
 ## Kod uslubi

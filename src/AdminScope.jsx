@@ -19,6 +19,7 @@ export function AdminScope({target,children,onExit}){
  documents:full.documents.filter(d=>director||d.project_id===site),
  allocationLabels:role==='brigadier'?full.inventory.filter(i=>full.movements.some(m=>m.item_id===i.id&&m.brigadier_id===target.id&&m.project_id===site)).map(i=>({id:i.id,name:i.name,unit:i.unit})):[],
  brigadierBlocks:director?full.brigadierBlocks:role==='foreman'?(full.brigadierBlocks||[]).filter(b=>b.project_id===site):(full.brigadierBlocks||[]).filter(b=>b.brigadier_id===target.id),
+ concretePours:director||role==='accountant'?full.concretePours:role==='foreman'?(full.concretePours||[]).filter(p=>p.project_id===site):[],concreteCosts:director||role==='accountant'?full.concreteCosts:[],
  materialRequests:director?full.materialRequests:['warehouse','foreman'].includes(role)||isEngineer(target)?full.materialRequests.filter(r=>r.project_id===site):role==='brigadier'?full.materialRequests.filter(r=>r.brigadier_id===target.id):[],
  normStatus:director||role==='accountant'?full.normStatus:['warehouse','foreman'].includes(role)||isEngineer(target)?full.normStatus.filter(r=>r.project_id===site):[],
  catalogue:role==='brigadier'||isEngineer(target)?full.inventory.filter(i=>i.project_id===site&&!i.archived).map(({id,project_id,name,unit})=>({id,project_id,name,unit})):[],

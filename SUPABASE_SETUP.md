@@ -3,6 +3,13 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Beton nazorati (16-dekabr)
+
+1. SQL Editor’da `supabase/migrations/202612160002_concrete_control.sql` ni bir marta bajaring (avval 202612120002 bajarilgan bo‘lishi shart).
+2. Vercel’ga yangi deploy qiling. SQL bajarilmaguncha bo‘limda "migratsiyani bajaring" xabari chiqadi.
+3. Prorab quyishni kiritadi (sana, blok, qavat, qism, m³), hisobchi narx qo‘shadi, direktor va texnik nazoratchi ko‘radi. Oylik hisobot Excel/PDF qilib yuklanadi.
+4. Beton narxi "Moliya" hisobotiga qo‘shilmaydi (ombor kirimi bilan ikki marta sanalmasligi uchun).
+
 ## Brigadirlarga blok biriktirish (16-dekabr)
 
 1. **Avval** Vercel’ga yangi deploy qiling, **keyin** SQL Editor’da `supabase/migrations/202612160001_brigadier_blocks.sql` ni bir marta bajaring (avval 202612140001 bajarilgan bo‘lishi shart).
