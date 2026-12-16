@@ -13,7 +13,7 @@
     "provision": "node scripts/provision-users.mjs",
     "test:edge": "node tests/edge.mjs && node tests/customer-edge.mjs",
     "test:pdf": "node tests/pdf.mjs",
-    "test:customers:views": "node tests/customer-views.mjs && node tests/new-views.mjs && node tests/material-views.mjs && node tests/report-views.mjs && node tests/supervisor-views.mjs && node tests/floor-views.mjs && node tests/blocks-views.mjs"
+    "test:customers:views": "node tests/customer-views.mjs && node tests/new-views.mjs && node tests/material-views.mjs && node tests/report-views.mjs && node tests/supervisor-views.mjs && node tests/floor-views.mjs && node tests/blocks-views.mjs && node tests/brigade-materials-views.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

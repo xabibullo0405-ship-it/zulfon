@@ -82,6 +82,8 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 
 - **Brigadir bloklari:** `brigadier_blocks` (brigadir + obyekt + `'A blok'` yorlig‘i), `set_brigadier_blocks` (direktor, nazoratchi, admin yoki shu obyekt prorabi; ro‘yxatni to‘liq almashtiradi). Bloksiz brigadir qulflanadi: `themelio_private.block_guard()` triggeri hisobot, sarf, so‘rov, quruvchi va topshiriq yozuvini rad etadi; sarf/so‘rovda faqat o‘z bloki. Frontendda `blocksReady` (migratsiyagacha hech kim qulflanmaydi), `lib/blocks.js`, `BrigadeBlocks.jsx`. Brigadir yozadigan yangi jadval qo‘shsangiz triggerga qo‘shing. Testlarda brigadir amal qilishidan oldin blok biriktiring.
 
+- **Brigada materiallari:** `BrigadeMaterials.jsx` (direktor, nazoratchi, hisobchi, prorab; faqat o‘qiydi) `consumption_data()` harakatlaridan `brigadeMaterials()` bilan olgan/qaytargan/ishlatgan/qoldiqni hisoblaydi. Yangi SQL yo‘q, lekin `consumption_data` ga bog‘liq: material nazorati bo‘limi olib tashlansa ham bu RPC qolishi kerak.
+
 - **Texnik nazoratchi:** lavozim matni "Texnik nazoratchi" (`isSupervisor`, SQL `is_supervisor()`), `app_role` baribir `employee`. SQL `is_director()` endi direktor, admin va nazoratchini qamraydi (RLS, Storage, RPC). Faqat hisob boshqaruvi `is_account_manager()` bilan cheklangan (`set_employee_state`; Edge Function allaqachon employee'ni rad etadi). Frontendda nazoratchi `App` (direktor kabineti) ochadi; hisob yaratish/parol/bo'shatish tugmalari `isSupervisor` bilan yashiriladi. `staff_role()` 'supervisor' qaytaradi. Direktor huquqini taqsimlaydigan yangi funksiya yozsangiz `is_director()` yoki `is_account_manager()` dan birini ongli tanlang.
 
 ## Kod uslubi

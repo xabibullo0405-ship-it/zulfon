@@ -1,6 +1,6 @@
 import {pagedRows} from '../src/lib/pagedRows.js';
 import assert from 'node:assert/strict';
-import {brigadeBalances} from '../src/lib/materialBalances.js';
+import {brigadeBalances,brigadeMaterials} from '../src/lib/materialBalances.js';
 const m=(brigadier_id,item_id,kind,quantity)=>({brigadier_id,item_id,kind,quantity});
 const result=brigadeBalances([m(null,'a','receipt',100),m('one','a','issue','0.1'),m('one','a','issue','0.2'),m('one','a','return','0.3'),m('one','b','issue',30),m('one','b','return',10),m('one','b','usage',7),m('two','b','issue',5)]);
 assert.deepEqual(result,[{brigadierId:'one',itemId:'b',quantity:13},{brigadierId:'two',itemId:'b',quantity:5}]);
@@ -17,3 +17,14 @@ const pagedCosts=await pagedRows(async(from,to)=>({data:costs.slice(from,to+1)})
 assert.deepEqual(pagedCosts.data,costs,'Receipt costs without id must retain every record across pages');
 
 assert.deepEqual(brigadeBalances([m('one','a','issue',3),m('one','a','usage',3)]),[],'Fully used material disappears from current holdings, not history');
+
+// Per brigadier: taken, returned, used and left; month borders follow Tashkent time.
+const at=(brigadier,kind,quantity,created_at,project_id='p')=>({...m(brigadier,'c',kind,quantity),created_at,project_id});
+const history=[at('one','issue','10.1','2026-11-10T08:00:00Z'),at('one','usage','4','2026-11-30T18:59:00Z'),at('one','issue','0.2','2026-11-30T19:00:00Z'),at('one','usage','6.3','2026-12-05T08:00:00Z'),at('one','return','0','2026-12-06T08:00:00Z'),at('two','issue',5,'2026-12-01T08:00:00Z','q'),{...at(null,'receipt',99,'2026-12-01T08:00:00Z')}];
+const pick=({brigadierId,issued,returned,used,left})=>({brigadierId,issued,returned,used,left});
+assert.deepEqual(brigadeMaterials(history).map(pick),[{brigadierId:'one',issued:10300,returned:0,used:10300,left:0},{brigadierId:'two',issued:5000,returned:0,used:0,left:5000}],'Used up material stays visible');
+assert.deepEqual(brigadeMaterials(history,{month:'2026-11'}).map(pick),[{brigadierId:'one',issued:10100,returned:0,used:4000,left:6100}],'23:59 in Tashkent belongs to November');
+assert.deepEqual(brigadeMaterials(history,{month:'2026-12',brigadierId:'one'}).map(pick),[{brigadierId:'one',issued:200,returned:0,used:6300,left:0}]);
+assert.deepEqual(brigadeMaterials(history,{projectId:'q'}).map(r=>r.brigadierId),['two']);
+assert.deepEqual(brigadeMaterials(history,{month:'2026-10'}),[]);
+console.log('Brigadier material totals verified: taken/returned/used/left, Tashkent month borders, object and brigadier filters.');

@@ -1128,5 +1128,17 @@ export default {
   "Sizga blok biriktirilmagan. Prorab yoki direktorga murojaat qiling.": "Вам не назначен блок. Обратитесь к прорабу или директору.",
   "Faqat o‘zingizga biriktirilgan blokni tanlang": "Выберите только назначенный вам блок",
   "Blokni direktor yoki obyekt prorabi biriktiradi": "Блок назначает директор или прораб объекта",
-  "Faol brigadirni tanlang": "Выберите действующего бригадира"
+  "Faol brigadirni tanlang": "Выберите действующего бригадира",
+  "Brigada materiallari": "Материалы бригад",
+  "Har brigadir olgan, ishlatgan va qo‘lida qolgan material.": "Сколько материала каждый бригадир получил, израсходовал и держит на руках.",
+  "Butun davr": "Весь период",
+  "Olgan, qaytargan va ishlatgan — tanlangan oy ichida. Qoldiq — shu oy oxiridagi holat.": "Получено, возвращено и израсходовано — за выбранный месяц. Остаток — на конец этого месяца.",
+  "Qoldiq = olgan − qaytargan − ishlatgan.": "Остаток = получено − возвращено − израсходовано.",
+  "Olgan": "Получено",
+  "Qaytargan": "Возвращено",
+  "Ishlatgan": "Израсходовано",
+  "Bu davrda brigadalarda material harakati yo‘q.": "За этот период движения материалов по бригадам нет.",
+  "Ishlatilgan materiallar ro‘yxatini ko‘rish uchun brigadirni tanlang.": "Выберите бригадира, чтобы увидеть список израсходованных материалов.",
+  "ishlatgan materiallari": "израсходованные материалы",
+  "Oxirgi 300 ta yozuv ko‘rsatilgan.": "Показаны последние 300 записей."
 };

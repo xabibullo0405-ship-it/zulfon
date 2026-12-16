@@ -100,6 +100,10 @@ try{
  const use=brigadier.getByRole('dialog');await use.locator('input[name=quantity]').fill('105');await use.locator('select[name=work]').selectOption({label:'Suvoq'});assert.deepEqual(await use.locator('select[name=block] option:not([disabled])').allTextContents(),['A blok'],'Only the assigned block');await use.locator('select[name=block]').selectOption('A blok');await use.locator('input[name=floor]').fill('2-qavat');
  await button(brigadier,'Sarfni tasdiqlash').click();await brigadier.getByRole('dialog').waitFor({state:'hidden'});
  assert.equal((await one("select note from public.inventory_movements where kind='usage'")).note,'Suvoq · A blok · 2-qavat');
+ // Director and foreman see what the brigadier took, used and still holds.
+ await director.reload();await director.locator('.nav-item').filter({hasText:'Brigada materiallari'}).click();
+ await director.locator('.brigade-summary').getByRole('button',{name:'Brigadir Sinov',exact:true}).first().click();await director.locator('.brigade-entries').getByRole('cell',{name:'A blok · 2-qavat',exact:true}).waitFor();await shot(director,'4-brigade-materials');
+ await foreman.reload();await tab(foreman,'Brigada materiallari').click();await foreman.locator('.brigade-summary td').getByText('105',{exact:true}).waitFor();await shot(foreman,'4-brigade-materials-tablet');
  // Director sees the overspend, the money value and downloads the report.
  await director.reload();await director.locator('.kpi-card').filter({hasText:'Normadan oshgan materiallar'}).locator('.stat-value').filter({hasText:'1'}).waitFor();await shot(director,'5-dashboard');
  await director.locator('.nav-item').filter({hasText:'Material nazorati'}).click();await director.locator('.consumption .badge.danger').filter({hasText:'Normadan oshgan'}).waitFor();await director.getByText('105%').first().waitFor();await shot(director,'6-plan-fact');
