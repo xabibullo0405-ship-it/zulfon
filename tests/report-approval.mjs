@@ -14,6 +14,7 @@ const sa=await site('A obyekt'),sb=await site('B obyekt'),sc=await site('C obyek
 for(const i of [1,2,4])await db.query('select public.assign_employee_project($1,$2)',[ids[i],sa]);
 for(const i of [5,6])await db.query('select public.assign_employee_project($1,$2)',[ids[i],sb]);
 await db.query('select public.assign_employee_project($1,$2)',[ids[3],sc]);
+for(const i of [2,3,6])await db.query('select public.set_brigadier_blocks($1,$2)',[ids[i],['A blok']]);
 const rows=async(sql,args=[])=>(await db.query(sql,args)).rows;
 const send=async(i,title)=>{await as(i);return (await db.query("select public.submit_report($1,'Ishlar bajarildi','morning',current_date) id",[title])).rows[0].id};
 const status=async id=>{await db.exec('reset role');return (await rows('select status from public.reports where id=$1',[id]))[0].status};

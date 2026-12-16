@@ -4,14 +4,15 @@ import {useCloud,todayCloud} from './CloudProvider';
 import {ui,getLocale} from './i18n/index.js';
 import {buildAlerts,lowStock} from './lib/alerts.js';
 import {overspent} from './lib/consumption.js';
+import {withoutBlocks} from './lib/blocks.js';
 import {AlertList} from './Alerts.jsx';
 const fmt=n=>new Intl.NumberFormat(getLocale(),{maximumFractionDigits:0}).format(n);
 function Kpi({icon:Icon,color,label,value,unit,foot,onClick}){
  return <section className="stat-card kpi-card"><div className="stat-top"><span>{ui(label)}</span><span className={`stat-icon ${color}`}><Icon size={20}/></span></div><div className="stat-value">{value}<span>{ui(unit)}</span></div><div className="stat-foot"><span>{ui(foot)}</span>{onClick&&<button className="icon-btn" aria-label={ui(label)} onClick={onClick}><ArrowUpRight size={16}/></button>}</div></section>;
 }
 export function Dashboard({onNavigate}){
- const {projects,reports,tasks,inventory,people,sales,materialRequests=[],normStatus=[]}=useCloud(),today=todayCloud(),over=overspent(normStatus);
- const alerts=buildAlerts({role:'director',tasks,reports,inventory,people,requests:materialRequests,normStatus,today});
+ const {projects,reports,tasks,inventory,people,sales,materialRequests=[],normStatus=[],brigadierBlocks=[],blocksReady}=useCloud(),today=todayCloud(),over=overspent(normStatus);
+ const alerts=buildAlerts({role:'director',tasks,reports,inventory,people,requests:materialRequests,normStatus,unassigned:blocksReady?withoutBlocks(people,brigadierBlocks).length:0,today});
  const low=lowStock(inventory),overdue=tasks.filter(t=>t.status!=='done'&&Number(t.progress)<100&&t.due<today);
  const progress=projects.length?Math.round(projects.reduce((s,p)=>s+Number(p.progress||0),0)/projects.length):0;
  const debt=sales.reduce((s,x)=>s+Math.max(0,Number(x.price)-Number(x.paid)),0);

@@ -85,3 +85,5 @@ form fieldset{border:0;padding:0;margin:0;min-width:0}.button-row{display:flex;g
 .request-card>.btn{align-self:flex-start}.request-card td input[type=number]{width:120px}
 .request-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
 @media(max-width:560px){.request-row{grid-template-columns:1fr}}
+
+.block-panel{padding:20px}.block-check{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #e3e6e3;border-radius:8px;cursor:pointer}.block-check input{width:auto;margin:0}.block-editor{display:grid;gap:10px;justify-items:start}

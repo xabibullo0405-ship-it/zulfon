@@ -3,6 +3,13 @@
 Loyiha: `pumkmcpekrbshcvfojim`.
 Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `/rest/v1/` qo‘shimchasisiz.
 
+## Brigadirlarga blok biriktirish (16-dekabr)
+
+1. **Avval** Vercel’ga yangi deploy qiling, **keyin** SQL Editor’da `supabase/migrations/202612160001_brigadier_blocks.sql` ni bir marta bajaring (avval 202612140001 bajarilgan bo‘lishi shart).
+2. SQL bajarilgan zahoti bloksiz brigadirlarning hammasi qulflanadi. Darhol blok biriktiring: direktor yoki texnik nazoratchi → Xodimlar → brigadir kartochkasi; prorab → "Brigada bloklari".
+3. Bloksiz brigadir faqat Chat va Chizmalarni ochadi: hisobot, sarf, material so‘rovi, quruvchi qo‘shish va topshiriq holati yopiq (bazada ham rad etiladi).
+4. Blokli brigadir sarf va so‘rovda faqat o‘z blokini tanlaydi. Brigadir boshqa obyektga o‘tsa, blokni qaytadan biriktirish kerak.
+
 ## Brigadir qavat haqi direktorda (14-dekabr)
 
 1. SQL Editor’da `supabase/migrations/202612140001_director_floor_pay.sql` ni bir marta bajaring (avval 202612120002 bajarilgan bo‘lishi shart).

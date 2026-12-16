@@ -13,6 +13,7 @@ const as=async i=>{await db.exec('reset role');await db.query("select set_config
 for(let i=0;i<7;i++){await db.exec('reset role');await db.query('insert into auth.users(id,raw_app_meta_data) values($1,$2)',[ids[i],{themelio_role:i===0?'director':i===6?'admin':'employee',login:'usage'+i,position:roles[i]}]);await as(i);await db.query("select public.complete_profile($1,'+998901234567','usage@example.com','Address',null)",['Usage '+i])}
 await as(0);const site=(await db.query("select public.save_site(null,'Site','Address',1,5,current_date,0) id")).rows[0].id,other=(await db.query("select public.save_site(null,'Other','Address',1,5,current_date,0) id")).rows[0].id;
 for(let i=1;i<6;i++)await db.query('select public.assign_employee_project($1,$2)',[ids[i],i===5?other:site]);
+for(const i of [3,4,5])await db.query('select public.set_brigadier_blocks($1,$2)',[ids[i],['A blok']]);
 const id=n=>`91000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 await as(1);const item=(await db.query("select public.save_inventory_item(null,'Sement','kg',false) id")).rows[0].id;
 await db.query("select public.move_inventory($1,$2,'receipt',100,null,null,'Receipt')",[id(1),item]);

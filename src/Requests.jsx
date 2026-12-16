@@ -5,13 +5,14 @@ import {ui,getLocale} from './i18n/index.js';
 import {staffRole} from './lib/staffRoles';
 import {Dialog,ErrorBox} from './SiteOperations';
 import {PlaceFields} from './UsageFields.jsx';
+import {blocksOf} from './lib/blocks.js';
 import {MATERIAL_MIGRATION,materialError} from './Consumption.jsx';
 const STATUS={pending:['warning','Prorab tasdig‘ida'],approved:['info','Tasdiqlangan, berilishi kerak'],issued:['success','Berilgan'],rejected:['danger','Rad etilgan'],cancelled:['neutral','Bekor qilingan']};
 const milli=v=>Math.round(Number(v||0)*1000),fmt=v=>new Intl.NumberFormat(getLocale(),{maximumFractionDigits:3}).format(v/1000);
 const day=v=>new Date(v).toLocaleDateString(getLocale(),{timeZone:'Asia/Tashkent'});
 // Material requests: the brigadier asks, the foreman approves, the warehouse issues against it.
 export function Requests(){
- const {me,materialRequests,requestLines,workTypes,inventory,catalogue,allocationLabels,directory,projects,normStatus,rpc,materialsReady}=useCloud();
+ const {me,materialRequests,requestLines,workTypes,inventory,catalogue,allocationLabels,directory,projects,normStatus,brigadierBlocks,blocksReady,rpc,materialsReady}=useCloud();
  const role=staffRole(me),brigadier=role==='brigadier',warehouse=role==='warehouse',decider=['foreman','director','admin','supervisor'].includes(role);
  const [tab,setTab]=useState(warehouse?'approved':'pending'),[dialog,setDialog]=useState(null),[rows,setRows]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const op=useRef(null),issueIds=useRef(new Map());
@@ -47,7 +48,7 @@ export function Requests(){
   <ErrorBox error={!dialog?error:''}/>
   <div className="request-list">{list.map(card)}</div>
   {!list.length&&<p className="empty">{ui('Bu holatda so‘rovlar yo‘q.')}</p>}
-  {dialog?.kind==='new'&&<Dialog title="Yangi material so‘rovi" busy={busy} onClose={()=>setDialog(null)}><form onSubmit={create}><fieldset disabled={busy}><PlaceFields workTypes={workTypes} project={projects.find(p=>p.id===me.project_id)}/>
+  {dialog?.kind==='new'&&<Dialog title="Yangi material so‘rovi" busy={busy} onClose={()=>setDialog(null)}><form onSubmit={create}><fieldset disabled={busy}><PlaceFields workTypes={workTypes} project={projects.find(p=>p.id===me.project_id)} allowed={blocksReady?blocksOf(brigadierBlocks,me.id,me.project_id):undefined}/>
    {rows.map((row,index)=><div className="request-row" key={row.key}><label>{ui('Material')}<select required value={row.item} onChange={e=>change(row.key,{item:e.target.value})}><option value="" disabled>{ui('Material tanlang')}</option>{own.filter(i=>i.id===row.item||!rows.some(x=>x.item===i.id)).map(i=><option key={i.id} value={i.id}>{i.name} ({i.unit})</option>)}</select></label><label>{ui('Miqdor')}<input type="number" min="0.001" step="0.001" required value={row.quantity} onChange={e=>change(row.key,{quantity:e.target.value})}/></label>{index>0&&<button type="button" className="icon-btn" aria-label={ui('Qatorni o‘chirish')} onClick={()=>setRows(all=>all.filter(x=>x.key!==row.key))}><X size={16}/></button>}</div>)}
    {rows.length<Math.min(20,own.length)&&<button type="button" className="btn" onClick={()=>setRows(all=>[...all,{key:crypto.randomUUID(),item:'',quantity:''}])}><Plus size={15}/>{ui('Yana material')}</button>}
    <label>{ui('Qachonga kerak (ixtiyoriy)')}<input name="needed" type="date" min={todayCloud()}/></label><label>{ui('Izoh (ixtiyoriy)')}<textarea name="note" maxLength={1000} rows={2}/></label><ErrorBox error={error}/><button className="btn primary full">{ui(busy?'Yuborilmoqda...':'Prorabga yuborish')}</button></fieldset></form></Dialog>}

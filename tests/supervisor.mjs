@@ -21,6 +21,7 @@ await as(1);assert.equal((await one('select themelio_private.is_account_manager(
 // ---------- what he can do like the director ----------
 const site=(await one("select public.save_site(null,'Nazorat obyekti','Address',2,9,current_date,0) id")).id;
 await db.query('select public.assign_employee_project($1,$2)',[ids[2],site]);await db.query('select public.assign_employee_project($1,$2)',[ids[3],site]);
+for(const i of [3])await db.query('select public.set_brigadier_blocks($1,$2)',[ids[i],['A blok']]);
 const task=(await one("select public.save_task(null,'Tekshiruv','Tavsif',$1,current_date,'Yuqori',0,$2) id",[ids[2],site])).id;assert.ok(task);
 assert.equal((await rows('select * from public.members')).length,7,'Reads every account like the director');
 await as(3);const report=(await one("select public.submit_report('Brigada hisoboti','Matn','morning',current_date) id")).id;

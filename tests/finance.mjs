@@ -11,6 +11,7 @@ const as=async i=>{await db.exec('reset role');await db.query("select set_config
 for(let i=0;i<8;i++){await db.exec('reset role');await db.query('insert into auth.users(id,raw_app_meta_data) values($1,$2)',[ids[i],{themelio_role:i===0?'director':i===5?'admin':'employee',login:'fin'+i,position:roles[i]}]);await as(i);await db.query("select public.complete_profile($1,'+998901234567','fin@example.com','Address',null)",['Fin '+i])}
 await as(0);const site=(await db.query("select public.save_site(null,'A obyekt','Address',2,9,current_date,0) id")).rows[0].id,other=(await db.query("select public.save_site(null,'B obyekt','Address',1,5,current_date,0) id")).rows[0].id;
 for(const i of [1,3,4])await db.query('select public.assign_employee_project($1,$2)',[ids[i],site]);await db.query('select public.assign_employee_project($1,$2)',[ids[7],other]);
+for(const i of [3,7])await db.query('select public.set_brigadier_blocks($1,$2)',[ids[i],['A blok']]);
 const n=k=>`93000000-0000-4000-8000-${String(k).padStart(12,'0')}`;
 
 // --- minimum stock ---

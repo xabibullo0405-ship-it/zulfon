@@ -31,6 +31,7 @@ import {ProjectsWorkspace,PersonManager,TaskEditor,ReportReview,SalesWorkspace,r
 import {downloadReportsPdf} from './lib/exportPdf.js';
 import {isSupervisor} from './lib/staffRoles';
 import {Floors} from './Floors.jsx';
+import {withoutBlocks} from './lib/blocks.js';
 import {Layers} from 'lucide-react';
 
 
@@ -43,7 +44,7 @@ function Logo(){return <BrandLogo className="sidebar-brand"/>}
 const SearchBox=({query,setQuery,placeholder='Xodim yoki hisobotni qidirish...'})=><div className="search"><Search size={17}/><input aria-label={ui("Qidirish")} placeholder={ui(placeholder)} value={query} onChange={e=>setQuery(e.target.value)}/>{ui(query&&<button aria-label={ui("Qidiruvni tozalash")} onClick={()=>setQuery('')}><X size={14}/></button>)}<kbd>⌘ K</kbd></div>;
 function App(){
  const [page,setPage]=useState('dashboard'),[project,setProject]=useState(''),[query,setQuery]=useState(''),[tab,setTab]=useState('morning'),[taskTab,setTaskTab]=useState('progress'),[role,setRole]=useState('all'),[saleStatus,setSaleStatus]=useState('all'),[sidebar,setSidebar]=useState(false),[notifications,setNotifications]=useState(false),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[period,setPeriod]=useState('week'),[reportDate,setReportDate]=useState(today());
- const {me,materialRequests=[],normStatus=[],inventory,people,allPeople,projects,sales,schemaReady,reports,tasks,profile,accounts,messages,setTasks,setReports,setProfile,setMessages,refresh,signOut}=useCloud();
+ const {me,brigadierBlocks=[],blocksReady,materialRequests=[],normStatus=[],inventory,people,allPeople,projects,sales,schemaReady,reports,tasks,profile,accounts,messages,setTasks,setReports,setProfile,setMessages,refresh,signOut}=useCloud();
  const supervisor=isSupervisor(me);
  const [staffTab,setStaffTab]=useState('active'),[pdfBusy,setPdfBusy]=useState(false);
  const pendingAccounts=accounts.filter(a=>a.status==='pending'&&a.employment==='employed');
@@ -66,7 +67,7 @@ function App(){
  const empty=<div className="empty"><FolderClosed size={30}/><h3>{ui(isFiltered?'Ma’lumot topilmadi':emptyCopy[0])}</h3><p>{ui(isFiltered?'Boshqa so‘z yoki filtr bilan qayta qidiring.':emptyCopy[1])}</p>{ui(isFiltered?<button className="btn" onClick={()=>{setQuery('');setRole('all');setReportDate(today());setSaleStatus('all')}}>{ui("Filtrlarni tozalash")}</button>:page==='people'&&!supervisor?<button className="btn primary" onClick={()=>setModal({kind:'addPerson'})}><Plus size={16}/>{ui("Birinchi lavozimni yaratish")}</button>:page==='tasks'?<button className="btn primary" onClick={()=>people.length?setModal({kind:'addTask'}):navigate('people')}><Plus size={16}/>{ui(people.length?'Topshiriq yaratish':'Avval xodim qo‘shish')}</button>:null)}</div>;
  const completion=tasks.length?Math.round(tasks.filter(t=>t.status==='done').length/tasks.length*100):0;
  const reviewReport=reports.find(r=>r.status==='review');
- const alerts=buildAlerts({role:'director',tasks,reports,inventory,people,requests:materialRequests,normStatus,today:today()});
+ const alerts=buildAlerts({role:'director',tasks,reports,inventory,people,requests:materialRequests,normStatus,unassigned:blocksReady?withoutBlocks(people,brigadierBlocks).length:0,today:today()});
 
  return <div className={`app ${page==='chat'?'director-chat-open':''}`}>
  {ui(sidebar&&<div className="scrim" onClick={()=>setSidebar(false)}/>)}

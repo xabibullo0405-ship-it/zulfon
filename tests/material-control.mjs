@@ -10,6 +10,8 @@ const as=async i=>{await db.exec('reset role');await db.query("select set_config
 for(let i=0;i<roles.length;i++){await db.exec('reset role');await db.query('insert into auth.users(id,raw_app_meta_data) values($1,$2)',[ids[i],{themelio_role:i===0?'director':i===7?'admin':'employee',login:'mat'+i,position:roles[i]}]);await as(i);await db.query("select public.complete_profile($1,'+998901234567','mat@example.com','Address',null)",['Mat '+i])}
 await as(0);const A=(await db.query("select public.save_site(null,'A obyekt','Address',2,9,current_date,0) id")).rows[0].id,B=(await db.query("select public.save_site(null,'B obyekt','Address',1,5,current_date,0) id")).rows[0].id;
 for(const i of [1,3,4,5,8])await db.query('select public.assign_employee_project($1,$2)',[ids[i],A]);for(const i of [6,9])await db.query('select public.assign_employee_project($1,$2)',[ids[i],B]);
+for(const i of [9])await db.query('select public.set_brigadier_blocks($1,$2)',[ids[i],['A blok']]);
+for(const i of [3,4])await db.query('select public.set_brigadier_blocks($1,$2)',[ids[i],['A blok','B blok']]);
 const n=k=>`97000000-0000-4000-8000-${String(k).padStart(12,'0')}`,rows=async(sql,args=[])=>(await db.query(sql,args)).rows;
 const deny=async(i,sql,args,pattern)=>{await as(i);await assert.rejects(db.query(sql,args),pattern)};
 const one=async(sql,args=[])=>(await rows(sql,args))[0];
@@ -106,9 +108,9 @@ await as(3);const catalogue=(await one('select public.material_catalogue() d')).
 await as(7);const act=(target,action,args)=>db.query('select public.admin_act($1,$2,$3) r',[target===null?null:ids[target],action,args]);
 assert.equal((await act(null,'consumption_data',{p_project:null})).rows[0].r.money,true);await act(null,'norm_status',{});
 await act(0,'import_norms',{p_project:A,p_rows:[{work_type:'Beton quyish',material:'Sement',unit:'qop',quantity:5}]});await act(0,'save_work_type',{p_id:null,p_name:'Admin ishi'});
-await act(3,'create_request',{p_id:n(40),p_work_type:plaster,p_block:'',p_floor:'',p_needed:null,p_note:'',p_lines:[{item_id:cement,quantity:2}]});await act(5,'decide_request',{p_id:n(40),p_approve:true,p_lines:null,p_note:''});
+await act(3,'create_request',{p_id:n(40),p_work_type:plaster,p_block:'A blok',p_floor:'',p_needed:null,p_note:'',p_lines:[{item_id:cement,quantity:2}]});await act(5,'decide_request',{p_id:n(40),p_approve:true,p_lines:null,p_note:''});
 const l40=(await rows('select id from public.material_request_lines where request_id=$1',[n(40)]))[0].id;await act(1,'issue_request_line',{p_id:n(41),p_line:l40,p_quantity:1});await act(1,'close_request',{p_id:n(40),p_note:'Admin'});
-await act(3,'consume_material_detailed',{p_id:n(42),p_item:cement,p_quantity:1,p_work_type:plaster,p_block:'',p_floor:'',p_note:''});
+await act(3,'consume_material_detailed',{p_id:n(42),p_item:cement,p_quantity:1,p_work_type:plaster,p_block:'A blok',p_floor:'',p_note:''});
 const audited=(await rows('select distinct action from public.admin_audit')).map(r=>r.action);
 for(const a of ['import_norms','save_work_type','create_request','decide_request','issue_request_line','close_request','consume_material_detailed'])assert.ok(audited.includes(a),'Audited: '+a);
 assert.ok(!audited.includes('consumption_data')&&!audited.includes('norm_status'),'Reading is not audited');

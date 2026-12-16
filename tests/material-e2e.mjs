@@ -73,15 +73,20 @@ try{
  await director.getByRole('dialog').getByText('Yangi material yaratiladi').waitFor();await shot(director,'1-excel-preview');
  await button(director,'Tasdiqlab yuklash').click();await director.getByRole('dialog').waitFor({state:'hidden'});
  assert.equal(Number((await one('select count(*) c from public.material_norms')).c),2);
- // Brigadier asks for more cement than the plan allows.
+ // A brigadier without a block is locked until the foreman assigns one.
  const brigadier=await open('brigadir',{width:390,height:844});
+ await brigadier.getByRole('heading',{name:'Sizga blok biriktirilmagan',exact:true}).waitFor();assert.equal(await tab(brigadier,'Ombor').count(),0);await shot(brigadier,'2-locked-mobile');
+ const foreman=await open('prorab',{width:820,height:1100});
+ await tab(foreman,'Brigada bloklari').click();await foreman.getByRole('checkbox',{name:'A blok'}).check();await shot(foreman,'2-assign-tablet');await button(foreman,'Bloklarni saqlash').click();await foreman.getByText('Bloklar saqlandi.').waitFor();
+ // Brigadier asks for more cement than the plan allows.
+ await brigadier.reload();
  await tab(brigadier,'So‘rovlarim').click();await button(brigadier,'Yangi so‘rov').click();
  const form=brigadier.getByRole('dialog');
- await form.locator('select[name=work]').selectOption({label:'Suvoq'});await form.locator('input[name=block]').fill('A blok');await form.locator('input[name=floor]').fill('2-qavat');
+ await form.locator('select[name=work]').selectOption({label:'Suvoq'});await form.locator('select[name=block]').selectOption('A blok');await form.locator('input[name=floor]').fill('2-qavat');
  await form.locator('.request-row select').selectOption({label:'Sement (qop)'});await form.locator('.request-row input').fill('120');await shot(brigadier,'2-request-mobile');
  await button(brigadier,'Prorabga yuborish').click();await brigadier.getByRole('dialog').waitFor({state:'hidden'});
  // Foreman sees the plan next to the request and approves less.
- const foreman=await open('prorab',{width:820,height:1100});
+ await foreman.reload();
  await tab(foreman,'Material so‘rovlari').click();await foreman.getByText('So‘rov normadan oshirib yuboradi').waitFor();
  await foreman.getByRole('spinbutton',{name:'Tasdiqlayman Sement',exact:true}).fill('110');await shot(foreman,'3-approval-tablet');
  await button(foreman,'Tasdiqlash').click();await foreman.getByText('Bu holatda so‘rovlar yo‘q.').waitFor();
@@ -92,7 +97,7 @@ try{
  assert.equal(Number((await one("select quantity from public.inventory_items where name='Sement'")).quantity),90);
  // Brigadier records usage with work type and place.
  await brigadier.reload();await tab(brigadier,'Ombor').click();await button(brigadier,'Ishlatildi').click();
- const use=brigadier.getByRole('dialog');await use.locator('input[name=quantity]').fill('105');await use.locator('select[name=work]').selectOption({label:'Suvoq'});await use.locator('input[name=block]').fill('A blok');await use.locator('input[name=floor]').fill('2-qavat');
+ const use=brigadier.getByRole('dialog');await use.locator('input[name=quantity]').fill('105');await use.locator('select[name=work]').selectOption({label:'Suvoq'});assert.deepEqual(await use.locator('select[name=block] option:not([disabled])').allTextContents(),['A blok'],'Only the assigned block');await use.locator('select[name=block]').selectOption('A blok');await use.locator('input[name=floor]').fill('2-qavat');
  await button(brigadier,'Sarfni tasdiqlash').click();await brigadier.getByRole('dialog').waitFor({state:'hidden'});
  assert.equal((await one("select note from public.inventory_movements where kind='usage'")).note,'Suvoq · A blok · 2-qavat');
  // Director sees the overspend, the money value and downloads the report.
