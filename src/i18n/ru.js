@@ -1140,5 +1140,20 @@ export default {
   "Bu davrda brigadalarda material harakati yo‘q.": "За этот период движения материалов по бригадам нет.",
   "Ishlatilgan materiallar ro‘yxatini ko‘rish uchun brigadirni tanlang.": "Выберите бригадира, чтобы увидеть список израсходованных материалов.",
   "ishlatgan materiallari": "израсходованные материалы",
-  "Oxirgi 300 ta yozuv ko‘rsatilgan.": "Показаны последние 300 записей."
+  "Oxirgi 300 ta yozuv ko‘rsatilgan.": "Показаны последние 300 записей.",
+  "Kunlik hisobot": "Дневной отчёт",
+  "Bir kunlik materiallar va ishlar, obyektlar bo‘yicha.": "Материалы и работы за день по объектам.",
+  "Tanlangan kundagi materiallar va ish hisobotlari, obyektlar bo‘yicha.": "Материалы и отчёты о работах за выбранный день по объектам.",
+  "Sizga faqat o‘zingizning va brigadirlarning ish hisobotlari ko‘rinadi.": "Вам видны только ваши отчёты и отчёты бригадиров.",
+  "Oldingi kun": "Предыдущий день",
+  "Keyingi kun": "Следующий день",
+  "Bu kunda material harakati va ish hisoboti yo‘q.": "За этот день нет движения материалов и отчётов о работах.",
+  "Ish hisobotlari": "Отчёты о работах",
+  "Ish hisoboti topshirilmagan.": "Отчёт о работах не сдан.",
+  "Rasmlar soni:": "Фотографий:",
+  "Yozuv yo‘q obyektlar:": "Объекты без записей:",
+  "Brigadaga berildi": "Выдано бригадам",
+  "Kun oxirida omborda": "Остаток на складе",
+  "Ish turi va joy": "Вид работ и место",
+  "Faylni tayyorlab bo‘lmadi. Qayta urinib ko‘ring.": "Не удалось подготовить файл. Повторите попытку."
 };

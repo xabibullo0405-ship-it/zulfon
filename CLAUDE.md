@@ -84,6 +84,8 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 
 - **Brigada materiallari:** `BrigadeMaterials.jsx` (direktor, nazoratchi, hisobchi, prorab; faqat o‘qiydi) `consumption_data()` harakatlaridan `brigadeMaterials()` bilan olgan/qaytargan/ishlatgan/qoldiqni hisoblaydi. Yangi SQL yo‘q, lekin `consumption_data` ga bog‘liq: material nazorati bo‘limi olib tashlansa ham bu RPC qolishi kerak.
 
+- **Kunlik hisobot:** `DailyReport.jsx` (direktor, nazoratchi; prorab o‘z obyekti va o‘ziga ko‘rinadigan hisobotlar). Hisob `lib/dailyReport.js` (material `consumption_data()` dan, ish hisobotlari snapshot’dan; kun chegarasi Toshkent vaqti), Excel `dailyXlsx.js`, PDF `dailyPdf.js`, umumiy sarlavhalar `dailyText.js`. Yangi SQL yo‘q.
+
 - **Texnik nazoratchi:** lavozim matni "Texnik nazoratchi" (`isSupervisor`, SQL `is_supervisor()`), `app_role` baribir `employee`. SQL `is_director()` endi direktor, admin va nazoratchini qamraydi (RLS, Storage, RPC). Faqat hisob boshqaruvi `is_account_manager()` bilan cheklangan (`set_employee_state`; Edge Function allaqachon employee'ni rad etadi). Frontendda nazoratchi `App` (direktor kabineti) ochadi; hisob yaratish/parol/bo'shatish tugmalari `isSupervisor` bilan yashiriladi. `staff_role()` 'supervisor' qaytaradi. Direktor huquqini taqsimlaydigan yangi funksiya yozsangiz `is_director()` yoki `is_account_manager()` dan birini ongli tanlang.
 
 ## Kod uslubi

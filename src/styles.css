@@ -88,3 +88,4 @@ form fieldset{border:0;padding:0;margin:0;min-width:0}.button-row{display:flex;g
 
 .block-panel{padding:20px}.block-check{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #e3e6e3;border-radius:8px;cursor:pointer}.block-check input{width:auto;margin:0}.block-editor{display:grid;gap:10px;justify-items:start}
 .link-button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.daily-filter{justify-content:space-between;flex-wrap:wrap}.daily-site{padding:20px;margin-bottom:14px;display:grid;gap:10px}.daily-site h3,.daily-site h4{margin:0}.daily-site .site-table{overflow-x:auto}.daily-work{border-top:1px solid #e3e6e3;padding-top:10px}.daily-work>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.daily-work p{margin:6px 0 0}.daily-text{white-space:pre-wrap;overflow-wrap:anywhere}

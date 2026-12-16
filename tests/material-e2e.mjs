@@ -104,6 +104,12 @@ try{
  await director.reload();await director.locator('.nav-item').filter({hasText:'Brigada materiallari'}).click();
  await director.locator('.brigade-summary').getByRole('button',{name:'Brigadir Sinov',exact:true}).first().click();await director.locator('.brigade-entries').getByRole('cell',{name:'A blok · 2-qavat',exact:true}).waitFor();await shot(director,'4-brigade-materials');
  await foreman.reload();await tab(foreman,'Brigada materiallari').click();await foreman.locator('.brigade-summary td').getByText('105',{exact:true}).waitFor();await shot(foreman,'4-brigade-materials-tablet');
+ // Daily report: the day's materials and work reports, as a screen, an Excel file and a PDF.
+ await asUser(ids.prorab,()=>db.query("select public.submit_report('Kun yakuni','Suvoq ishlari bajarildi','evening',(now() at time zone 'Asia/Tashkent')::date)"));
+ await director.reload();await director.locator('.nav-item').filter({hasText:'Kunlik hisobot'}).click();
+ await director.locator('.daily-work').getByText('Suvoq ishlari bajarildi').waitFor();await director.locator('.daily-usage').getByRole('cell',{name:'105 qop',exact:true}).waitFor();await shot(director,'4-daily');
+ for(const [name,file] of [['Excel yuklab olish',/kunlik.*\.xlsx$/],['PDF yuklab olish',/kunlik.*\.pdf$/]]){const got=director.waitForEvent('download');await director.locator('.daily').getByRole('button',{name,exact:true}).click();assert.match((await got).suggestedFilename(),file)}
+ await foreman.reload();await tab(foreman,'Kunlik hisobot').click();await foreman.locator('.daily-work').getByText('Kun yakuni').waitFor();await shot(foreman,'4-daily-tablet');
  // Director sees the overspend, the money value and downloads the report.
  await director.reload();await director.locator('.kpi-card').filter({hasText:'Normadan oshgan materiallar'}).locator('.stat-value').filter({hasText:'1'}).waitFor();await shot(director,'5-dashboard');
  await director.locator('.nav-item').filter({hasText:'Material nazorati'}).click();await director.locator('.consumption .badge.danger').filter({hasText:'Normadan oshgan'}).waitFor();await director.getByText('105%').first().waitFor();await shot(director,'6-plan-fact');
