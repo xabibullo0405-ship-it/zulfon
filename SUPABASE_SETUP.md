@@ -27,7 +27,7 @@ Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `
 
 1. SQL Editor’da `supabase/migrations/202612120002_technical_supervisor.sql` ni bir marta bajaring (avval 202612120001 bajarilgan bo‘lishi shart).
 2. Direktor yoki admin "Lavozim yaratish" oynasida lavozim nomini `Texnik nazoratchi` deb tanlab login-parol yaratadi. Hisob 9 ta xodim o‘rnidan birini egallaydi.
-3. Bu xodim direktor kabinetini ochadi: obyekt, hisobot, topshiriq, ombor, moliya, chizma, material nazorati. Hisob yaratish, parol tiklash, ishdan bo‘shatish va o‘chirish faqat direktorda qoladi. Brigadir hisobotini baribir faqat prorab tasdiqlaydi.
+3. Bu xodim direktor kabinetini ochadi: obyekt, hisobot, topshiriq, ombor, moliya, chizma. Hisob yaratish, parol tiklash, ishdan bo‘shatish va o‘chirish faqat direktorda qoladi. Brigadir hisobotini baribir faqat prorab tasdiqlaydi.
 
 ## Hisobot tasdiqlash prorabga o‘tdi (12-dekabr)
 
@@ -36,11 +36,11 @@ Frontend uchun to‘g‘ri URL: `https://pumkmcpekrbshcvfojim.supabase.co` — `
 3. Direktor hisobotni tasdiqlay yoki qaytara olmaydi, faqat ko‘radi. Bajarilishi kerak bo‘lgan eski "Tekshirish kerak" hisobotlar (prorab tasdiqlay olmaydiganlari) avtomatik "Qabul qilindi" bo‘ladi.
 4. Vercel’ga yangi deploy qiling: prorab kabinetida "Brigada hisobotlari" bo‘limi paydo bo‘ladi.
 
-## Material nazorati va material so‘rovlari (2-dekabr)
+## Material sarfi va material so‘rovlari (2-dekabr)
 
 1. SQL Editor’da `supabase/migrations/202612020001_material_control.sql` ni bir marta bajaring (avval 202611200001 bajarilgan bo‘lishi shart; aks holda hech narsa o‘zgarmaydi).
-2. U qo‘shadi: ish turlari (9 ta tayyor), material normalari va tarixi, sarfda ish turi/blok/qavat, material so‘rovlari va tegishli funksiyalar; admin ro‘yxati yangilanadi.
-3. Vercel’ga yangi deploy qiling. Keyin: direktor → Material nazorati → obyektni tanlang → Normalar → shablonni yuklab, smetani to‘ldirib qayta yuklang.
+2. U qo‘shadi: ish turlari (9 ta tayyor), sarfda ish turi/blok/qavat, material so‘rovlari va tegishli funksiyalar; admin ro‘yxati yangilanadi.
+3. Vercel’ga yangi deploy qiling. ("Material nazorati" bo‘limi 16-dekabrda ilovadan olib tashlandi; bu SQL baribir kerak.)
 4. Migratsiyagacha brigadir sarfni eski usulda yozadi, yangi bo‘limlar "migratsiyani bajaring" xabarini ko‘rsatadi.
 
 ## Oylik, qavat to‘lovi, asboblar va kirim/chiqim (20-noyabr)

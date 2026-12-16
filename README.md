@@ -37,7 +37,7 @@ Eski mahalliy brauzer hisoblari serverga avtomatik ko‘chirilmaydi. Supabase o�
 
 - **Hisobot tasdiqlash:** brigadir hisobotini obyekt prorabi tasdiqlaydi yoki sabab yozib qaytaradi; prorab va boshqa xodimlar hisoboti darhol qabul qilinadi, uni hech kim tasdiqlamaydi. Direktor hisobotlarni faqat ko‘radi.
 
-- **Material nazorati:** direktor yoki obyekt muhandisi har obyekt uchun ish turi bo‘yicha material normasini kiritadi (qo‘lda yoki Excel shablon orqali, saqlashdan oldin ko‘rib chiqiladi, o‘zgarishlar tarixi saqlanadi). Reja va fakt, normadan oshish ogohlantirishi, ish turi / brigada / blok-qavat / material bo‘yicha tahlil (direktor va hisobchida qiymati bilan) va Excel.
+- **Material sarfi:** brigadir sarfni ish turi, blok va qavat bilan yozadi; "Brigada materiallari" har brigadir olgan, ishlatgan va qo‘lida qolgan materialni ko‘rsatadi.
 - **Aniq sarf:** brigadir sarfni ish turi, blok va qavat bilan yozadi; eski erkin matnli yozuvlarni keyin ish turiga biriktirish mumkin.
 - **Material so‘rovi:** brigadir so‘raydi, prorab norma holatini ko‘rib tasdiqlaydi (miqdorni kamaytirishi yoki sabab bilan rad etishi mumkin), omborchi shu so‘rov bo‘yicha to‘liq yoki qismlab beradi.
 

@@ -38,7 +38,7 @@ src/Dashboard.jsx       Direktor ko'rsatkichlar paneli; Alerts.jsx — bildirish
 src/Drawings.jsx        Chizmalar kutubxonasi (blok/qavat/bo'lim, PDF ko'rish); direktor boshqaradi, hamma ko'radi
 src/Finance.jsx         Oylik moliyaviy hisobot (direktor va hisobchi), Excel
 src/Salaries.jsx, Floors.jsx, Tools.jsx, Cashbook.jsx   Oylik/avans, qavat haqi, asboblar, kirim-chiqim kitobi
-src/Consumption.jsx     Material nazorati: reja/fakt, tahlil, normalar (Excel); Requests.jsx — material so'rovlari; UsageFields.jsx
+src/Requests.jsx        Material so'rovlari; UsageFields.jsx — sarfda ish turi/blok/qavat
 src/CrewReports.jsx      Prorab: brigadir hisobotlarini tasdiqlash/qaytarish
 src/Offline.jsx         Internet yo'q banneri; lib/offlineQueue.js — oflayn hisobot navbati (IndexedDB)
 src/ReportPhotos.jsx    Faqat kameradan olingan hisobot rasmlari
@@ -75,14 +75,14 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 - **Kirim/chiqim:** `cash_entries` + yopiq `finance-files` bucket (`finance_file_allowed`). Moliya hisobotida alohida ko'rsatiladi, hisobga aralashtirilmaydi.
 - **CloudProvider** yangi jadvallarni rolga qarab yuklaydi (`EXTRA_BY_ROLE`); yangi jadval qo'shsangiz `AdminScope.jsx` da ham filtr yozing.
 
-- **Material nazorati:** `work_types`, `material_norms` (obyekt + ish turi + material; `import_norms` atomar, 0 = o'chirish), `norm_changes`; sarfda `work_type_id/block_label/floor_label` (`consume_material_detailed` ichida `consume_material`). So'rovlar: `material_requests` + `material_request_lines` (brigadir `create_request` → prorab/direktor `decide_request` → omborchi `issue_request_line`, u `move_inventory` ni chaqiradi). Brigadir normani va ombor qoldig'ini ko'rmaydi (`material_catalogue`). Tahlil ekrani `consumption_data()` dan (narx faqat direktor/hisobchiga), hisob `lib/consumption.js`. Muhandis = lavozim "Muhandis" (`isEngineer`).
+- **Material sarfi va so'rovlari:** `work_types` (9 ta tayyor; yangisini qo'shadigan ekran yo'q); sarfda `work_type_id/block_label/floor_label` (`consume_material_detailed` ichida `consume_material`). So'rovlar: `material_requests` + `material_request_lines` (brigadir `create_request` → prorab/direktor `decide_request` → omborchi `issue_request_line`, u `move_inventory` ni chaqiradi). Brigadir ombor qoldig'ini ko'rmaydi (`material_catalogue`). `consumption_data()` RPC ni "Brigada materiallari" va "Kunlik hisobot" ishlatadi. **"Material nazorati" bo'limi (normalar, reja/fakt) 2026-12-16 da egasi qarori bilan olib tashlangan** — `material_norms`, `norm_changes`, `import_norms`, `norm_status` bazada qoladi, ekrani yo'q; qayta so'ralmasa tiklamang. Muhandis = lavozim "Muhandis" (`isEngineer`).
 - **Brauzer sinovi:** `tests/material-e2e.mjs` Supabase so'rovlarini haqiqiy migratsiyalar ishlayotgan PGlite'ga ulaydi; yangi oqimlar uchun shu usulni afzal ko'ring. Ishga tushirish: dev server + `BASE_URL`, `BROWSER_PATH` (o'rnatilgan Chrome bo'lsa `npx playwright install` shart emas), `SCREENSHOTS=papka`.
 
 - **Hisobot tasdiqlash:** brigadir hisoboti `review` holatida prorabni kutadi, boshqalarniki darhol `accepted` (trigger `themelio_report_status`, `report_start_status()`; obyektda prorab bo'lmasa ham `accepted`). `decide_report` faqat shu obyekt prorabi va faqat brigadir hisoboti uchun (`can_review_report`); direktor tasdiqlay olmaydi, faqat o'qiydi. RLS va `report-photos` Storage siyosatiga prorab o'qishi qo'shilgan. Direktor-darajasidagi yangi rol (texnik nazoratchi) qo'shilsa, hisobot va rasm o'qish siyosatlariga ham qo'shing.
 
 - **Brigadir bloklari:** `brigadier_blocks` (brigadir + obyekt + `'A blok'` yorlig‘i), `set_brigadier_blocks` (direktor, nazoratchi, admin yoki shu obyekt prorabi; ro‘yxatni to‘liq almashtiradi). Bloksiz brigadir qulflanadi: `themelio_private.block_guard()` triggeri hisobot, sarf, so‘rov, quruvchi va topshiriq yozuvini rad etadi; sarf/so‘rovda faqat o‘z bloki. Frontendda `blocksReady` (migratsiyagacha hech kim qulflanmaydi), `lib/blocks.js`, `BrigadeBlocks.jsx`. Brigadir yozadigan yangi jadval qo‘shsangiz triggerga qo‘shing. Testlarda brigadir amal qilishidan oldin blok biriktiring.
 
-- **Brigada materiallari:** `BrigadeMaterials.jsx` (direktor, nazoratchi, hisobchi, prorab; faqat o‘qiydi) `consumption_data()` harakatlaridan `brigadeMaterials()` bilan olgan/qaytargan/ishlatgan/qoldiqni hisoblaydi. Yangi SQL yo‘q, lekin `consumption_data` ga bog‘liq: material nazorati bo‘limi olib tashlansa ham bu RPC qolishi kerak.
+- **Brigada materiallari:** `BrigadeMaterials.jsx` (direktor, nazoratchi, hisobchi, prorab; faqat o‘qiydi) `consumption_data()` harakatlaridan `brigadeMaterials()` bilan olgan/qaytargan/ishlatgan/qoldiqni hisoblaydi. Yangi SQL yo‘q, `consumption_data` RPC ga bog‘liq.
 
 - **Kunlik hisobot:** `DailyReport.jsx` (direktor, nazoratchi; prorab o‘z obyekti va o‘ziga ko‘rinadigan hisobotlar). Hisob `lib/dailyReport.js` (material `consumption_data()` dan, ish hisobotlari snapshot’dan; kun chegarasi Toshkent vaqti), Excel `dailyXlsx.js`, PDF `dailyPdf.js`, umumiy sarlavhalar `dailyText.js`. Yangi SQL yo‘q.
 
@@ -107,7 +107,7 @@ tests/                  Node skriptlari; DB testlari PGlite ichida migratsiyalar
 - `tests/*.mjs` (DB): `@electric-sql/pglite` ichida `auth`/`storage` soxta sxemalari va barcha migratsiyalar ketma-ket bajariladi; RLS, rol ajratish, idempotentlik, admin whitelisti tekshiriladi. Yangi migratsiya yaratsangiz, mos testni qo‘shing.
 - `edge.mjs`, `customer-edge.mjs`: Edge Function handler’i soxta Auth Admin API bilan.
 - `pdf.mjs`, `material-report.mjs`, `material-balances.mjs`, `finance-report.mjs`: sof mantiq va fayl generatsiyasi. `finance.mjs` va `staff-pay.mjs` — yangi migratsiyalar (PGlite); `staff-pay-lib.mjs` — asbob/oylik/narxli hisobot mantig'i. `new-views.mjs` — yangi ekranlarni server tomonda render qilib tekshiradi.
-- `cloud-smoke.cjs`: Playwright, haqiqiy brauzer (soxta HTTP). `material-control.mjs`, `material-control-lib.mjs`, `material-views.mjs` — material nazorati; `material-e2e.mjs` — brauzer + haqiqiy SQL.
+- `cloud-smoke.cjs`: Playwright, haqiqiy brauzer (soxta HTTP). `material-control.mjs` (SQL), `material-control-lib.mjs`, `material-views.mjs` — material sarfi va so'rovlari; `material-e2e.mjs` — brauzer + haqiqiy SQL.
 
 ## Maxfiylik va ehtiyot choralari
 - `SUPABASE_SERVICE_ROLE_KEY` / `sb_secret_*` hech qachon `VITE_*` ga yoki Git’ga tushmasin. `.env*` (`.env.example`dan tashqari) va `.private/` Git’da ignor qilingan.

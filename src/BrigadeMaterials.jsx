@@ -4,7 +4,7 @@ import {useCloud,todayCloud} from './CloudProvider';
 import {ui,getLocale} from './i18n/index.js';
 import {usageEntries,inPeriod,names} from './lib/consumption.js';
 import {brigadeMaterials} from './lib/materialBalances.js';
-import {materialError} from './Consumption.jsx';
+import {materialError} from './lib/materialError.js';
 import {ErrorBox} from './SiteOperations';
 const amount=v=>new Intl.NumberFormat(getLocale(),{maximumFractionDigits:3}).format(v/1000);
 const date=v=>new Date(v).toLocaleDateString(getLocale(),{timeZone:'Asia/Tashkent'});
@@ -39,6 +39,6 @@ export function BrigadeMaterials(){
  const load=useCallback(async()=>{setLoading(true);try{const {data,error}=await queryRpc('consumption_data',{p_project:null});if(error)throw error;setData(data);setError('')}catch(e){setError(materialError(e))}finally{setLoading(false)}},[queryRpc]);
  useEffect(()=>{load()},[me.id]);// eslint-disable-line react-hooks/exhaustive-deps
  return <section className="consumption"><div className="section-heading"><div><h2><PackageCheck size={22}/>{ui('Brigada materiallari')}</h2><p>{ui('Har brigadir olgan, ishlatgan va qo‘lida qolgan material.')}</p></div><button className="btn" disabled={loading} onClick={load}><RefreshCw size={15}/>{ui('Yangilash')}</button></div>
-  {materialsReady===false&&<p className="notice">{ui('Material nazorati uchun 202612020001_material_control.sql migratsiyasini bajaring.')}</p>}<ErrorBox error={error}/>{loading&&!data&&<p className="muted">{ui('Ma’lumotlar yuklanmoqda...')}</p>}
+  {materialsReady===false&&<p className="notice">{ui('Material bo‘limlari uchun 202612020001_material_control.sql migratsiyasini bajaring.')}</p>}<ErrorBox error={error}/>{loading&&!data&&<p className="muted">{ui('Ma’lumotlar yuklanmoqda...')}</p>}
   {data&&<BrigadeMaterialsView data={data}/>}</section>;
 }

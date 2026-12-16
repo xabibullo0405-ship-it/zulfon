@@ -1197,5 +1197,6 @@ export default {
   "Yozuv topilmadi": "Запись не найдена",
   "Narx kiritilgan: avval hisobchi narxni olib tashlashi kerak": "Цена уже внесена: сначала бухгалтер должен убрать цену",
   "Narxni hisobchi kiritadi": "Цену вносит бухгалтер",
-  "Summani to‘g‘ri kiriting": "Укажите корректную сумму"
+  "Summani to‘g‘ri kiriting": "Укажите корректную сумму",
+  "Material bo‘limlari uchun 202612020001_material_control.sql migratsiyasini bajaring.": "Для разделов материалов выполните миграцию 202612020001_material_control.sql."
 };

@@ -6,13 +6,13 @@ import {staffRole} from './lib/staffRoles';
 import {Dialog,ErrorBox} from './SiteOperations';
 import {PlaceFields} from './UsageFields.jsx';
 import {blocksOf} from './lib/blocks.js';
-import {MATERIAL_MIGRATION,materialError} from './Consumption.jsx';
+import {MATERIAL_MIGRATION,materialError} from './lib/materialError.js';
 const STATUS={pending:['warning','Prorab tasdig‘ida'],approved:['info','Tasdiqlangan, berilishi kerak'],issued:['success','Berilgan'],rejected:['danger','Rad etilgan'],cancelled:['neutral','Bekor qilingan']};
 const milli=v=>Math.round(Number(v||0)*1000),fmt=v=>new Intl.NumberFormat(getLocale(),{maximumFractionDigits:3}).format(v/1000);
 const day=v=>new Date(v).toLocaleDateString(getLocale(),{timeZone:'Asia/Tashkent'});
 // Material requests: the brigadier asks, the foreman approves, the warehouse issues against it.
 export function Requests(){
- const {me,materialRequests,requestLines,workTypes,inventory,catalogue,allocationLabels,directory,projects,normStatus,brigadierBlocks,blocksReady,rpc,materialsReady}=useCloud();
+ const {me,materialRequests,requestLines,workTypes,inventory,catalogue,allocationLabels,directory,projects,brigadierBlocks,blocksReady,rpc,materialsReady}=useCloud();
  const role=staffRole(me),brigadier=role==='brigadier',warehouse=role==='warehouse',decider=['foreman','director','admin','supervisor'].includes(role);
  const [tab,setTab]=useState(warehouse?'approved':'pending'),[dialog,setDialog]=useState(null),[rows,setRows]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const op=useRef(null),issueIds=useRef(new Map());
@@ -28,14 +28,13 @@ export function Requests(){
  const approve=(e,request)=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>rpc('decide_request',{p_id:request.id,p_approve:true,p_lines:Object.fromEntries(linesOf(request.id).map(l=>[l.id,Number(f.get(l.id))])),p_note:f.get('note')||''}))};
  // The same line + quantity keeps its operation id, so a retry after a lost response cannot issue twice.
  const issue=(line,quantity)=>{const key=line.id+':'+quantity+':'+line.issued;if(!issueIds.current.has(key))issueIds.current.set(key,crypto.randomUUID());run(()=>rpc('issue_request_line',{p_id:issueIds.current.get(key),p_line:line.id,p_quantity:quantity}))};
- const context=(request,line)=>normStatus.find(s=>s.project_id===request.project_id&&s.work_type_id===request.work_type_id&&s.item_id===line.item_id);
  const own=catalogue.filter(i=>i.project_id===me.project_id);
  const card=r=>{
   const lines=linesOf(r.id),deciding=decider&&r.status==='pending',issuing=warehouse&&r.status==='approved';
-  const table=<div className="site-table"><table><thead><tr><th>{ui('Material')}</th><th className="num">{ui('So‘ralgan')}</th>{!deciding&&<><th className="num">{ui('Tasdiqlangan')}</th><th className="num">{ui('Berilgan')}</th></>}{deciding&&<><th>{ui('Norma holati')}</th><th>{ui('Tasdiqlayman')}</th></>}{issuing&&<><th className="num">{ui('Omborda')}</th><th>{ui('Berish')}</th></>}</tr></thead><tbody>
-   {lines.map(l=>{const item=label(l.item_id),norm=context(r,l),left=milli(l.approved)-milli(l.issued),stock=milli(inventory.find(i=>i.id===l.item_id)?.quantity),beyond=norm&&milli(norm.used)+milli(l.requested)>milli(norm.planned),max=Math.min(left,stock)/1000;
+  const table=<div className="site-table"><table><thead><tr><th>{ui('Material')}</th><th className="num">{ui('So‘ralgan')}</th>{!deciding&&<><th className="num">{ui('Tasdiqlangan')}</th><th className="num">{ui('Berilgan')}</th></>}{deciding&&<th>{ui('Tasdiqlayman')}</th>}{issuing&&<><th className="num">{ui('Omborda')}</th><th>{ui('Berish')}</th></>}</tr></thead><tbody>
+   {lines.map(l=>{const item=label(l.item_id),left=milli(l.approved)-milli(l.issued),stock=milli(inventory.find(i=>i.id===l.item_id)?.quantity),max=Math.min(left,stock)/1000;
     return <tr key={l.id}><td>{item.name}<small>{item.unit}</small></td><td className="num">{fmt(milli(l.requested))}</td>{!deciding&&<><td className="num">{l.approved===null?'—':fmt(milli(l.approved))}</td><td className="num">{fmt(milli(l.issued))}</td></>}
-     {deciding&&<><td>{norm?<><span className={beyond?'red-text':''}>{ui('Reja')}: {fmt(milli(norm.planned))} · {ui('Sarflangan')}: {fmt(milli(norm.used))}</span>{beyond&&<small className="red-text">{ui('So‘rov normadan oshirib yuboradi')}</small>}</>:<span className="muted">{ui('Norma yo‘q')}</span>}</td><td><input name={l.id} aria-label={ui('Tasdiqlayman')+' '+item.name} type="number" min="0" step="0.001" max={Number(l.requested)} defaultValue={Number(l.requested)} required/></td></>}
+     {deciding&&<td><input name={l.id} aria-label={ui('Tasdiqlayman')+' '+item.name} type="number" min="0" step="0.001" max={Number(l.requested)} defaultValue={Number(l.requested)} required/></td>}
      {issuing&&<><td className="num">{fmt(stock)}</td><td>{left>0?<form className="issue-form" onSubmit={e=>{e.preventDefault();issue(l,Number(new FormData(e.currentTarget).get('quantity')))}}><input key={l.issued} name="quantity" aria-label={ui('Berish')+' '+item.name} type="number" min="0.001" step="0.001" max={max||undefined} defaultValue={max||''} required/><button className="btn primary" disabled={busy||stock<=0}>{ui('Berish')}</button></form>:<span className="badge success">{ui('Berilgan')}</span>}{left>0&&stock<=0&&<small className="red-text">{ui('Omborda qolmagan')}</small>}</td></>}</tr>})}</tbody></table></div>;
   return <article className="panel request-card" key={r.id}><div className="request-head"><div><h3>{workName(r.work_type_id)}{(r.block_label||r.floor_label)?' · '+[r.block_label,r.floor_label].filter(Boolean).join(' · '):''}</h3><p className="muted">{who(r.brigadier_id)} · {projects.find(p=>p.id===r.project_id)?.name||''} · {day(r.created_at)}{r.needed_on&&<> · {ui('Kerak')}: {day(r.needed_on+'T12:00:00')}</>}</p></div><span className={`badge ${STATUS[r.status][0]}`}>{ui(STATUS[r.status][1])}</span></div>
    {r.note&&<p>{r.note}</p>}{r.decision_note&&<p className="rejection-reason">{r.decision_note}</p>}

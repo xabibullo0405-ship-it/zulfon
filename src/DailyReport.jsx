@@ -5,7 +5,7 @@ import {ui,getLocale} from './i18n/index.js';
 import {dailyReport} from './lib/dailyReport.js';
 import {MATERIAL_HEAD,USAGE_HEAD,siteName,place,typeName,statusName} from './lib/dailyText.js';
 import {isSupervisor} from './lib/staffRoles';
-import {materialError} from './Consumption.jsx';
+import {materialError} from './lib/materialError.js';
 import {reportBadge} from './Management.jsx';
 import {ErrorBox} from './SiteOperations';
 const amount=v=>new Intl.NumberFormat(getLocale(),{maximumFractionDigits:3}).format(v/1000);
@@ -44,7 +44,7 @@ export function DailyReport(){
  // Without the material tables the work reports are still shown.
  const shown=data||(!loading&&{projects:overseer?projects:projects.filter(p=>p.id===me.project_id),movements:[],items:[],work_types:[],people:[],money:overseer});
  return <section className="consumption daily"><div className="section-heading"><div><h2><CalendarDays size={22}/>{ui('Kunlik hisobot')}</h2><p>{ui('Tanlangan kundagi materiallar va ish hisobotlari, obyektlar bo‘yicha.')}</p></div><button className="btn" disabled={loading} onClick={()=>{load();refresh?.()}}><RefreshCw size={15}/>{ui('Yangilash')}</button></div>
-  {materialsReady===false&&<p className="notice">{ui('Material nazorati uchun 202612020001_material_control.sql migratsiyasini bajaring.')}</p>}<ErrorBox error={error}/>{loading&&!data&&<p className="muted">{ui('Ma’lumotlar yuklanmoqda...')}</p>}
+  {materialsReady===false&&<p className="notice">{ui('Material bo‘limlari uchun 202612020001_material_control.sql migratsiyasini bajaring.')}</p>}<ErrorBox error={error}/>{loading&&!data&&<p className="muted">{ui('Ma’lumotlar yuklanmoqda...')}</p>}
   {me.app_role==='employee'&&!overseer&&<p className="muted">{ui('Sizga faqat o‘zingizning va brigadirlarning ish hisobotlari ko‘rinadi.')}</p>}
   {shown&&<DailyReportView data={shown} reports={reports} person={person}/>}</section>;
 }

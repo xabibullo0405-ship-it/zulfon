@@ -2,7 +2,6 @@
 // migration, so RLS and the functions are exercised end to end. Needs a dev server (BASE_URL).
 import {PGlite} from '@electric-sql/pglite';
 import {chromium} from 'playwright';
-import ExcelJS from 'exceljs';
 import {readFile,readdir,mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const base=process.env.BASE_URL||'http://localhost:3000',api='https://pumkmcpekrbshcvfojim.supabase.co',shots=process.env.SCREENSHOTS||'';
@@ -62,32 +61,24 @@ const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const tab=(page,name)=>page.locator('.employee-navigation').getByRole('button',{name,exact:true});
 const one=async sql=>{await queue;await db.exec('reset role');return (await db.query(sql)).rows[0]};
 try{
- // Director uploads the estimate from Excel.
+ // The removed material control section is not in the menu.
  const director=await open('direktor');
- await director.locator('.nav-item').filter({hasText:'Material nazorati'}).click();
- await director.getByRole('combobox',{name:'Obyekt',exact:true}).last().selectOption(site).catch(()=>{});
- await director.locator('.consumption .tabs').getByRole('button',{name:'Normalar',exact:true}).click();
- const book=new ExcelJS.Workbook(),sheet=book.addWorksheet('Norma');
- sheet.addRow(['Ish turi','Material','O‘lchov birligi','Reja miqdori']);sheet.addRow(['Suvoq','Sement','qop',100]);sheet.addRow(['Beton quyish','Armatura','kg',500]);
- await director.locator('.norm-panel input[type=file]').setInputFiles({name:'smeta.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(await book.xlsx.writeBuffer())});
- await director.getByRole('dialog').getByText('Yangi material yaratiladi').waitFor();await shot(director,'1-excel-preview');
- await button(director,'Tasdiqlab yuklash').click();await director.getByRole('dialog').waitFor({state:'hidden'});
- assert.equal(Number((await one('select count(*) c from public.material_norms')).c),2);
+ await director.locator('.nav-item').filter({hasText:'Brigada materiallari'}).waitFor();assert.equal(await director.locator('.nav-item').filter({hasText:'Material nazorati'}).count(),0);
  // A brigadier without a block is locked until the foreman assigns one.
  const brigadier=await open('brigadir',{width:390,height:844});
  await brigadier.getByRole('heading',{name:'Sizga blok biriktirilmagan',exact:true}).waitFor();assert.equal(await tab(brigadier,'Ombor').count(),0);await shot(brigadier,'2-locked-mobile');
  const foreman=await open('prorab',{width:820,height:1100});
  await tab(foreman,'Brigada bloklari').click();await foreman.getByRole('checkbox',{name:'A blok'}).check();await shot(foreman,'2-assign-tablet');await button(foreman,'Bloklarni saqlash').click();await foreman.getByText('Bloklar saqlandi.').waitFor();
- // Brigadier asks for more cement than the plan allows.
+ // Brigadier asks for cement.
  await brigadier.reload();
  await tab(brigadier,'So‘rovlarim').click();await button(brigadier,'Yangi so‘rov').click();
  const form=brigadier.getByRole('dialog');
  await form.locator('select[name=work]').selectOption({label:'Suvoq'});await form.locator('select[name=block]').selectOption('A blok');await form.locator('input[name=floor]').fill('2-qavat');
  await form.locator('.request-row select').selectOption({label:'Sement (qop)'});await form.locator('.request-row input').fill('120');await shot(brigadier,'2-request-mobile');
  await button(brigadier,'Prorabga yuborish').click();await brigadier.getByRole('dialog').waitFor({state:'hidden'});
- // Foreman sees the plan next to the request and approves less.
+ // Foreman approves less than was asked.
  await foreman.reload();
- await tab(foreman,'Material so‘rovlari').click();await foreman.getByText('So‘rov normadan oshirib yuboradi').waitFor();
+ await tab(foreman,'Material so‘rovlari').click();assert.equal(await foreman.getByText('Norma holati').count(),0);
  await foreman.getByRole('spinbutton',{name:'Tasdiqlayman Sement',exact:true}).fill('110');await shot(foreman,'3-approval-tablet');
  await button(foreman,'Tasdiqlash').click();await foreman.getByText('Bu holatda so‘rovlar yo‘q.').waitFor();
  // Warehouse issues against the approved request.
@@ -117,13 +108,7 @@ try{
  const accountant=await open('hisobchi');await tab(accountant,'Beton nazorati').click();await button(accountant,'Narx kiritish').click();const cost=accountant.getByRole('dialog');await cost.locator('input[name=total]').fill('14700000');await cost.getByRole('button',{name:'Saqlash',exact:true}).click();await cost.waitFor({state:'hidden'});await button(accountant,'Narxni o‘zgartirish').waitFor();
  await director.reload();await director.locator('.nav-item').filter({hasText:'Beton nazorati'}).click();await director.locator('.concrete-total').getByText(/14\D700\D000/).waitFor();await director.locator('.concrete-parts').getByRole('cell',{name:'Plita (yopma)',exact:true}).waitFor();await shot(director,'4-concrete-director');
  for(const [name,file] of [['Excel yuklab olish',/beton.*\.xlsx$/],['PDF yuklab olish',/beton.*\.pdf$/]]){const got=director.waitForEvent('download');await director.locator('.concrete').getByRole('button',{name,exact:true}).click();assert.match((await got).suggestedFilename(),file)}
- // Director sees the overspend, the money value and downloads the report.
- await director.reload();await director.locator('.kpi-card').filter({hasText:'Normadan oshgan materiallar'}).locator('.stat-value').filter({hasText:'1'}).waitFor();await shot(director,'5-dashboard');
- await director.locator('.nav-item').filter({hasText:'Material nazorati'}).click();await director.locator('.consumption .badge.danger').filter({hasText:'Normadan oshgan'}).waitFor();await director.getByText('105%').first().waitFor();await shot(director,'6-plan-fact');
- await director.locator('.consumption .tabs').getByRole('button',{name:'Sarf tahlili',exact:true}).click();await director.getByText(/5\D250\D000/).first().waitFor();await shot(director,'7-analysis');
- const download=director.waitForEvent('download');await director.locator('.consumption').getByRole('button',{name:'Excel yuklab olish',exact:true}).click();assert.match((await download).suggestedFilename(),/material-nazorati.*\.xlsx$/);
- await director.setViewportSize({width:390,height:844});await director.waitForTimeout(600);await shot(director,'8-analysis-mobile');
  const overflow=await brigadier.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);assert.ok(overflow<=1,'Brigadier phone view has no horizontal page scroll: '+overflow);
  assert.deepEqual(errors,[],'No page errors');
- console.log('Material control browser flow passed on real migrations: Excel estimate upload, brigadier request, foreman approval with plan context, warehouse issue, structured usage, dashboard overspend, plan/analysis with value and report download.');
+ console.log('Material browser flow passed on real migrations: block assignment, request, approval, issue, usage, brigadier materials, daily report and concrete control.');
 }catch(e){console.error('Server-side failures:',failures.slice(-8),'Page errors:',errors);throw e}finally{await browser.close();await db.close()}
